@@ -72,7 +72,7 @@ auditable. Four independent proofs run in the suite:
   runtime-checkable protocol; the full `run_mission` flow; end-to-end
   determinism; provenance; gadget registration; and the structural guard
   that no pure domain module mentions `bond_api`.
-- **`test_canonical_params.py`** — that `manuscript/config.yaml`'s
+- **`test_canonical_params.py`** — that `docs/manuscript/config.yaml`'s
   `mission:` block equals the executable parameters; that the declared
   search bounds are genuinely consumed; and that `mission.py` and
   `manuscript_variables.py` produce identical reports.
@@ -91,7 +91,7 @@ Four tests enforce "never hand-author a metric" as a mechanism rather than a
 hope:
 
 1. **Every cited token is generated.** Any `{{TOKEN}}` appearing in
-   `manuscript/[0-9]*.md` must exist in `generate_variables()`. Catches
+   `docs/manuscript/[0-9]*.md` must exist in `generate_variables()`. Catches
    typos and deleted tokens.
 2. **Every generated token is cited.** A token nobody references is dead
    weight that will silently drift out of correctness. The exception list is

@@ -2,7 +2,7 @@
 
 Executes the deterministic mission, persists the canonical analysis outputs
 (``output/data/mission_results.json``), writes the ``{{TOKEN}}`` mapping
-(``output/data/manuscript_variables.json``), renders every ``manuscript/NN_*.md``
+(``output/data/manuscript_variables.json``), renders every ``docs/manuscript/NN_*.md``
 section into ``output/manuscript/`` with tokens substituted, and generates the
 ROGUE figures into ``output/figures/``.
 
@@ -38,7 +38,7 @@ def main() -> int:
     variables_path = OUTPUT / "data" / "manuscript_variables.json"
     variables_path.write_text(json.dumps(tokens, sort_keys=True, indent=2), encoding="utf-8")
 
-    manuscript_dir = ROOT / "manuscript"
+    manuscript_dir = ROOT / "docs/manuscript"
     rendered_dir = OUTPUT / "manuscript"
     rendered_dir.mkdir(parents=True, exist_ok=True)
     unresolved: list[str] = []

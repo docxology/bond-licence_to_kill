@@ -1,7 +1,7 @@
-"""Bind ``manuscript/config.yaml``'s ``mission:`` block to the executable params.
+"""Bind ``docs/manuscript/config.yaml``'s ``mission:`` block to the executable params.
 
 The pure domain core is dependency-free and does not read YAML, so the
-``mission:`` block in ``manuscript/config.yaml`` is a *declared mirror* of the
+``mission:`` block in ``docs/manuscript/config.yaml`` is a *declared mirror* of the
 ``canonical_*_params()`` functions rather than their input. Without a gate that
 mirror rots silently: a parameter changed in Python leaves the YAML — and any
 prose that cites it — quietly wrong.

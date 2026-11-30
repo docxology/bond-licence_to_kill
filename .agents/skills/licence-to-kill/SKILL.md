@@ -58,10 +58,10 @@ uv run python scripts/z_generate_manuscript_variables.py
   never handwritten in prose; never write literal `{{TOKEN}}` placeholder
   text in numbered sections (the cross-ref gate flags it).
 - Layer contract on this package allows no `infrastructure` imports
-  (`manuscript/layer_contract.yaml`).
+  (`docs/manuscript/layer_contract.yaml`).
 - `MissionProvider`, `GADGET_REGISTRY`, and `run_rogue_mission` are FROZEN —
   other BOND packages import them by name. Deepen inside the methods;
   extend gadgets additively only.
 - Parameters live in `canonical_*_params()` per domain; the
-  `manuscript/config.yaml` `mission:` block is a mirror asserted equal by
+  `docs/manuscript/config.yaml` `mission:` block is a mirror asserted equal by
   `tests/test_canonical_params.py`. Change the Python first.
