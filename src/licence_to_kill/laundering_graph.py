@@ -469,7 +469,7 @@ def build_sanchez_network(seed: int = 0) -> TransactionGraph:
 def canonical_laundering_params() -> dict[str, Any]:
     """Single source of truth for the canonical Sanchez-network analysis.
 
-    Mirrors the ``mission.laundering`` block of ``manuscript/config.yaml``
+    Mirrors the ``mission.laundering`` block of ``docs/manuscript/config.yaml``
     (bound by ``tests/test_canonical_params.py``) and is consumed by
     ``mission.py``, ``manuscript_variables.py``, and ``figures/plots.py`` so
     the three cannot drift apart.

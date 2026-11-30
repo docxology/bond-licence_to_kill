@@ -1,7 +1,7 @@
 # Manuscript directory: licence_to_kill (ROGUE)
 
 This is the ROGUE manuscript for PROJECT BOND's `licence_to_kill` film
-package. It is written from `manuscript/config.yaml` plus
+package. It is written from `docs/manuscript/config.yaml` plus
 `src/licence_to_kill/manuscript_variables.py`; every numeric value in the
 prose is an injected token, never handwritten.
 
@@ -24,7 +24,7 @@ prose is an injected token, never handwritten.
 
 ## Editing rules
 
-- Read [`../docs/agent_instructions.md`](../docs/agent_instructions.md) first.
+- Read [`../docs/agent_instructions.md`](../agent_instructions.md) first.
 - Never hardcode a result in prose — use the matching token from
   `generate_variables()`.
 - Never write literal `{{TOKEN}}` placeholder text in numbered sections.

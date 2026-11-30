@@ -38,5 +38,5 @@ convention behind it:
 - [`../TODO.md`](../TODO.md) — remaining work, and the dated verification
   record (the measured coverage and test count live there, not in prose
   here, so they can be checked against a command rather than trusted).
-- [`../manuscript/`](../manuscript/) — the token-driven ROGUE manuscript;
+- [`docs/manuscript/`](manuscript/) — the token-driven ROGUE manuscript;
   `SYNTAX.md` there covers the markup conventions.

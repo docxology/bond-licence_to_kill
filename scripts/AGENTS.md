@@ -1,7 +1,7 @@
 # scripts/ — thin ROGUE mission CLIs
 
 Thin orchestrators only. They bootstrap `sys.path` (via `_bootstrap.py`),
-drive the `MissionProvider` (or the manuscript/figure pipeline), and
+drive the `MissionProvider` (or the docs/manuscript/figure pipeline), and
 print/serialise. No business logic lives here.
 
 - `_bootstrap.py` — shared helper: injects repo root + `src/` on `sys.path`,

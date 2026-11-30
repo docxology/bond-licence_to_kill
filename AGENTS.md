@@ -39,7 +39,7 @@ three describing what the operation can physically afford.
 
 Each domain declares its scenario once in a `canonical_*_params()` function,
 read by the mission adapter, the token generator, and the figure generators
-alike. `manuscript/config.yaml`'s `mission:` block is a declared mirror of
+alike. `docs/manuscript/config.yaml`'s `mission:` block is a declared mirror of
 those functions — the domain core does not read YAML — and
 `tests/test_canonical_params.py` asserts the two equal. **Change the Python
 first, then the YAML.**

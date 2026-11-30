@@ -133,7 +133,7 @@ src/licence_to_kill/
   figures/plots.py          # four deterministic figures
 scripts/                    # thin phase CLIs + preflight + manuscript generation
 tests/                      # zero-mock, real-data suite
-manuscript/                 # token-driven ROGUE manuscript, config.yaml, references.bib
+docs/manuscript/                 # token-driven ROGUE manuscript, config.yaml, references.bib
 docs/                       # agent rules, architecture, testing philosophy
 output/                     # regenerable artifacts (git-ignored)
 ```
@@ -141,7 +141,7 @@ output/                     # regenerable artifacts (git-ignored)
 Each domain declares its scenario once, in a `canonical_*_params()`
 function. The mission adapter, the token generator, and the figure
 generators all read those functions, and the `mission:` block of
-`manuscript/config.yaml` is a declared mirror that
+`docs/manuscript/config.yaml` is a declared mirror that
 `tests/test_canonical_params.py` asserts equal — so a figure cannot depict a
 scenario the prose does not describe.
 
