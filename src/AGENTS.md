@@ -32,7 +32,7 @@ adapter (`mission.py`).
 - Each domain declares its scenario in one `canonical_*_params()` function,
   read by `mission.py`, `manuscript_variables.py`, and `figures/plots.py`
   alike. Do not reintroduce local copies of those constants; the
-  `manuscript/config.yaml` mirror is asserted equal by
+  `docs/manuscript/config.yaml` mirror is asserted equal by
   `tests/test_canonical_params.py`.
 - No silent failure paths: never wrap a computation in a bare `except` that
   substitutes a default, and never write a guard no input can reach.

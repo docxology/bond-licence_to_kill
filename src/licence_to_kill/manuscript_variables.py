@@ -3,7 +3,7 @@
 Every numeric value that appears in the manuscript prose is injected from
 this module's :func:`generate_variables` — it is the single source of truth
 so metrics are never hand-authored. Identity tokens come from
-``manuscript/config.yaml``; result tokens come from a fresh deterministic run
+``docs/manuscript/config.yaml``; result tokens come from a fresh deterministic run
 of the six domain analyses. Nothing here reads a clock — the token map is a
 pure function of the committed config and the canonical parameters, which is
 what makes regeneration byte-identical.
@@ -81,9 +81,9 @@ def project_root() -> Path:
 
 
 def load_mission_config(root: Path | None = None) -> dict[str, Any]:
-    """Load ``manuscript/config.yaml`` from the package root."""
+    """Load ``docs/manuscript/config.yaml`` from the package root."""
     root = root or project_root()
-    path = root / "manuscript" / "config.yaml"
+    path = root / "docs/manuscript" / "config.yaml"
     with open(path, "r", encoding="utf-8") as handle:
         return cast("dict[str, Any]", yaml.safe_load(handle))
 
@@ -302,7 +302,7 @@ def layering_ranking_stability(
     ordering of two distinct structures is not invariant to that choice. Over
     the coarse simplex sampling here the ordering matches the canonical-weight
     ordering on fewer than all samples — a value carried as a token in
-    ``manuscript/07`` so the claim stays connected to the measurement.
+    ``docs/manuscript/07`` so the claim stays connected to the measurement.
     Deterministic and pure (both probes and the simplex are fixed), so the
     token regenerates byte-identical.
     """

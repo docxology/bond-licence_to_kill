@@ -1,7 +1,7 @@
 """Tests for manuscript {{TOKEN}} hydration and the live cross-reference gate.
 
 The cross-reference test scans only the numbered prose sections
-(``manuscript/[0-9]*.md``) and asserts every token they contain is generated
+(``docs/manuscript/[0-9]*.md``) and asserts every token they contain is generated
 by :func:`generate_variables` — the "never hand-author metrics" guarantee.
 """
 
@@ -128,7 +128,7 @@ def test_project_root_path():
     root = project_root()
     assert (root / "pyproject.toml").is_file()
     assert (root / "src" / "licence_to_kill" / "mission.py").is_file()
-    assert (root / "manuscript" / "config.yaml").is_file()
+    assert (root / "docs/manuscript" / "config.yaml").is_file()
 
 
 def test_package_directory_keeps_its_name():
@@ -147,7 +147,7 @@ def test_substitute_replaces_known_and_leaves_unknown():
 def test_all_manuscript_tokens_are_generated():
     """Live gate: every {{TOKEN}} in numbered prose is produced by generate_variables."""
     tokens = generate_variables()
-    manuscript = project_root() / "manuscript"
+    manuscript = project_root() / "docs/manuscript"
     used: set[str] = set()
     for section in sorted(manuscript.glob("[0-9]*.md")):
         used.update(_TOKEN_RE.findall(section.read_text(encoding="utf-8")))
@@ -201,7 +201,7 @@ _PARAMETER_BINDINGS = {
 
 
 def _numbered_sections() -> dict[str, str]:
-    manuscript = project_root() / "manuscript"
+    manuscript = project_root() / "docs/manuscript"
     return {p.name: p.read_text(encoding="utf-8") for p in sorted(manuscript.glob("[0-9]*.md"))}
 
 

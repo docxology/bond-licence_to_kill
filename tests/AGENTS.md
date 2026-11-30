@@ -16,7 +16,7 @@ where it would go stale silently.
   ordering, compromise timing.
 - `test_mission.py` — protocol conformance, full flow, provenance, gadgets,
   bond-api-free domain guard.
-- `test_canonical_params.py` — `manuscript/config.yaml`'s `mission:` block
+- `test_canonical_params.py` — `docs/manuscript/config.yaml`'s `mission:` block
   against the executable `canonical_*_params()`; that declared search bounds
   are genuinely consumed; and that `mission.py` and
   `manuscript_variables.py` produce identical reports.
