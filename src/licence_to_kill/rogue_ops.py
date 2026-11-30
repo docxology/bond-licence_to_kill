@@ -104,7 +104,7 @@ def alert_increment(model: RogueModel, action_idx: int) -> int:
     Consequence worth knowing: a visibility below 1.0 (the canonical
     ``stealth`` action at 0.5) contributes **no** alert on this lattice. That
     is a documented modelling boundary of the integer lattice, not an
-    accident — see ``manuscript/07_scope_and_related_work.md``.
+    accident — see ``docs/manuscript/07_scope_and_related_work.md``.
     """
     return int(model.visibility[action_idx])
 
@@ -299,7 +299,7 @@ def solve_optimal_policy(model: RogueModel) -> RogueReport:
 def canonical_rogue_params() -> dict[str, Any]:
     """Single source of truth for the canonical revoked-licence scenario.
 
-    Mirrors the ``mission.rogue`` block of ``manuscript/config.yaml`` (bound
+    Mirrors the ``mission.rogue`` block of ``docs/manuscript/config.yaml`` (bound
     by ``tests/test_canonical_params.py``) and is consumed by ``mission.py``,
     ``manuscript_variables.py``, and ``figures/plots.py``.
     """

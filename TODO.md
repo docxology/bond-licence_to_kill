@@ -35,14 +35,14 @@ suite pins that replaying the optimal sequence reproduces the optimal value
 exactly — but it is coarser than the parameter values suggest, and the
 optimal policy's "stealth is free" shape is an artefact of the lattice
 rather than of the hazard model. Currently disclosed in
-`manuscript/07_scope_and_related_work.md` (Limitations, rogue bullet) and in
+`docs/manuscript/07_scope_and_related_work.md` (Limitations, rogue bullet) and in
 the `alert_increment` docstring rather than fixed.
 *Carried from* `output/verify/licence_to_kill.unresolved.json` *entry 3.*
 **Done looks like:** either a half-integer (or finer) alert lattice in
 `solve_optimal_policy`, or an explicitly integral visibility ladder in
 `DEFAULT_VISIBILITY`, chosen deliberately — both change the canonical
 optimal policy and therefore every pinned `ROGUE_*` token. Whichever is
-chosen, `manuscript/07` loses this bullet and a test asserts that a
+chosen, `docs/manuscript/07` loses this bullet and a test asserts that a
 sub-unit-visibility action produces a non-zero alert increase.
 **Command:** `uv run pytest tests/test_rogue_ops.py tests/test_manuscript_variables.py -v`
 (the pinned `ROGUE_*` token assertions must be re-derived, not relaxed).
@@ -57,7 +57,7 @@ demonstrate the DP's advantage. Both facts are already pinned so the prose
 cannot re-inflate the claim
 (`tests/test_operations_logistics.py::test_greedy_matches_exact_on_the_canonical_instance`
 and `::test_greedy_value_density_is_suboptimal_on_a_counterexample`), and
-`manuscript/03_results.md:129-137` states it plainly. Fixing this means
+`docs/manuscript/03_results.md:129-137` states it plainly. Fixing this means
 choosing a canonical gadget set on which the two genuinely diverge — which
 moves `LOG_KNAPSACK_*` and every pinned number downstream of it, so it is a
 deliberate decision, not a drive-by edit.
@@ -65,7 +65,7 @@ deliberate decision, not a drive-by edit.
 **Done looks like:** a `canonical_logistics_params()` gadget set on which
 greedy is strictly suboptimal;
 `test_greedy_matches_exact_on_the_canonical_instance` inverts to assert
-divergence; `manuscript/03_results.md` makes the DP's point from the film's
+divergence; `docs/manuscript/03_results.md` makes the DP's point from the film's
 data instead of from a constructed counterexample.
 **Command:** `uv run pytest tests/test_operations_logistics.py tests/test_canonical_params.py -v`
 
@@ -76,7 +76,7 @@ data instead of from a constructed counterexample.
 independent. That is the least defensible assumption in the module —
 interdiction is neither static nor independent in reality — and a correlated
 variant would change the *optimal route*, not merely its score. Disclosed in
-`manuscript/07_scope_and_related_work.md`.
+`docs/manuscript/07_scope_and_related_work.md`.
 **Done looks like:** a correlated-risk survival model (e.g. a shared latent
 factor per corridor) behind the same `weight=` selector, with a test
 exhibiting an instance where the correlated optimum differs from the
@@ -109,7 +109,7 @@ before and after the swap, produced by the fleet renderer.
 **Command:** `uv run python scripts/z_generate_manuscript_variables.py && uv run pytest tests/test_manuscript_variables.py tests/test_figures.py -v`
 
 **E5 · Generalise the idealised objects.**
-`manuscript/07_scope_and_related_work.md` (Scope) lists the natural
+`docs/manuscript/07_scope_and_related_work.md` (Scope) lists the natural
 extensions: real transaction histories in place of the seeded network, real
 vessel data in place of the abstracted Wavekrest profile, market price series
 in place of fixed stage multipliers, real route networks in place of the hub
@@ -117,7 +117,7 @@ abstraction, and a richer action space than the three-intensity rogue ladder.
 Each sits behind the same frozen `bond-api` protocol, so none of them
 requires reshaping the fleet surface.
 **Done looks like:** whichever generalisation is chosen ships with its own
-`canonical_*_params()` mirror in `manuscript/config.yaml` and passes
+`canonical_*_params()` mirror in `docs/manuscript/config.yaml` and passes
 `tests/test_canonical_params.py`.
 **Command:** `uv run pytest tests/ --cov=src --cov-fail-under=90`
 
@@ -193,7 +193,7 @@ re-litigated as findings.
   policy is entered at alert 0 (see C1), so a peak taken over entering alert
   would be identically zero and would read as "the optimum never escalates",
   which is false. The two-series distinction is stated in
-  `manuscript/03_results.md:70-84` and pinned at
+  `docs/manuscript/03_results.md:70-84` and pinned at
   `tests/test_manuscript_variables.py:289-291`. This is an accepted reporting
   choice, not a defect.
 - **The provenance `input_hash` changed** (`a1cd6fb6…` → `146ef283…`) as a
@@ -205,13 +205,13 @@ re-litigated as findings.
 - **The exact surveillance ordering is brute force for small n**
   (n ≤ `SURV_EXACT_LIMIT`), with a ratio-rule heuristic beyond it; the
   heuristic carries no optimality guarantee for this objective. Stated in
-  `manuscript/07_scope_and_related_work.md`.
+  `docs/manuscript/07_scope_and_related_work.md`.
 - **Vessel physics ignore sea state, hull fouling, and auxiliary loads.**
   Endurance is a flat-water, single-speed idealisation. Stated in
-  `manuscript/07_scope_and_related_work.md`.
+  `docs/manuscript/07_scope_and_related_work.md`.
 - **Narcotics prices are order-of-magnitude anchors** from DEA price
   analyses, not market data, and the stage multipliers are fixed rather than
-  estimated. Stated in `manuscript/07_scope_and_related_work.md`.
+  estimated. Stated in `docs/manuscript/07_scope_and_related_work.md`.
 
 Checked and found *not* open: the six unreachable conditional guards the
 audit flagged in `manuscript_variables.py` are gone — each is now a named,
@@ -264,7 +264,7 @@ format --check`, and `mypy src/ scripts/` clean. Closed four open-work items
   reported figure was a lower bound and the depth component came from a
   truncated, order-biased sample. Raised the cap to `DEFAULT_MAX_PATHS = 1000`
   (strictly above the true count, 720) in `laundering_graph.py` and mirrored
-  it in `manuscript/config.yaml`; `LAUNDERING_PATHS` is now the exact count and
+  it in `docs/manuscript/config.yaml`; `LAUNDERING_PATHS` is now the exact count and
   the depth component is computed over the full chain population. Test evidence:
   `test_canonical_layering_path_count_is_exact_not_saturated` (pins the exact
   720 and the non-saturating cap; still limited by the halved cap, proving the
@@ -336,7 +336,7 @@ Legacy-and-documentation pass on a clean tree at `a7d0ea0`. No domain code
 changed, no behaviour moved, no dependency or lockfile change:
 
 - The "local-only tree, no remote, never pushed" claim (README, STANDALONE,
-  AGENTS, `docs/`, this file, `manuscript/config.yaml` + `SYNTAX.md`) predated
+  AGENTS, `docs/`, this file, `docs/manuscript/config.yaml` + `SYNTAX.md`) predated
   the GitHub remote and is replaced by the real source of record.
 - Closed items **C2, V1, V2, V3, D1, D2** were still listed above as *open*
   work with "Done looks like" instructions — the state the Round-2 section

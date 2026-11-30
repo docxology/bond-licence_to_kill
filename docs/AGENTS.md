@@ -22,7 +22,7 @@ contract. [`README.md`](README.md) is the navigational front door.
   enforce it in both directions.
 - **One declaration per scenario.** `canonical_*_params()` per domain, read
   by the mission adapter, the token generator, and the figure generators
-  alike; `manuscript/config.yaml`'s `mission:` block is a mirror asserted
+  alike; `docs/manuscript/config.yaml`'s `mission:` block is a mirror asserted
   equal by `tests/test_canonical_params.py`.
 - **No mocks, no silent failure paths, no unreachable guards.**
 - **≥ 90 % line + branch coverage** on `src/`, enforced by

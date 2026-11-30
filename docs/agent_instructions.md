@@ -55,7 +55,7 @@ arithmetic in `scripts/`, it belongs in `src/`.
 
 ## Rule 5 — Never hand-author a metric in prose
 
-Every number in `manuscript/[0-9]*.md` is an injected `{{TOKEN}}` produced
+Every number in `docs/manuscript/[0-9]*.md` is an injected `{{TOKEN}}` produced
 by `manuscript_variables.generate_variables()`. This covers *parameters* as
 well as results: the hold volume, the gadget budget, the detection
 threshold, and the search caps are all tokens.
@@ -71,7 +71,7 @@ add the variable first, then cite the token.
 Each domain declares its scenario in a `canonical_*_params()` function.
 `mission.py`, `manuscript_variables.py`, and `figures/plots.py` all read
 those functions — do not reintroduce local copies of the constants. Mirror
-any new parameter into the `mission:` block of `manuscript/config.yaml`;
+any new parameter into the `mission:` block of `docs/manuscript/config.yaml`;
 `tests/test_canonical_params.py` asserts the two agree and will fail if you
 change one without the other. **Change the Python first, then the YAML.**
 

@@ -163,7 +163,7 @@ that can never fire.
 ### `manuscript_variables.py` — token hydration
 
 `generate_variables()` returns the full `{{TOKEN}} → value` map: identity
-tokens from `manuscript/config.yaml`'s `paper:` block, and every analytic
+tokens from `docs/manuscript/config.yaml`'s `paper:` block, and every analytic
 and parameter token from a fresh deterministic run of the six domains.
 `substitute()` replaces tokens in text and deliberately leaves unknown ones
 verbatim so unresolved placeholders are detectable rather than silently
@@ -232,7 +232,7 @@ own `_SOURCES` / `_SINKS` / `_SEED` / `_VESSEL_OBSERVED` literals, so a
 figure could have depicted a scenario the manuscript did not describe and
 nothing would have caught it.
 
-The `mission:` block of `manuscript/config.yaml` mirrors those functions for
+The `mission:` block of `docs/manuscript/config.yaml` mirrors those functions for
 human readers. The domain core is dependency-free and does not read YAML, so
 that block is a *declared mirror*, not an input — and
 `tests/test_canonical_params.py` asserts every key equal to the value the
@@ -246,7 +246,7 @@ rather than merely named. Change the Python first, then the YAML.
 2. Give it a real-data test in `tests/test_<module>.py`, including its error
    paths. No mocks.
 3. If it introduces a parameter, put it in that module's
-   `canonical_*_params()` and mirror it into `manuscript/config.yaml`'s
+   `canonical_*_params()` and mirror it into `docs/manuscript/config.yaml`'s
    `mission:` block; `tests/test_canonical_params.py` will hold the two
    together.
 4. Wire it into `mission.py` if it belongs in the mission lifecycle —

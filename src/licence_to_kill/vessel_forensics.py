@@ -286,7 +286,7 @@ def canonical_vessel_params() -> dict[str, Any]:
     The observed quantities are the two that expose covert modification in
     the film: a hold far denser than boxed fish, and a declared displacement
     well below the draft-predicted value. Mirrors the ``mission.vessel``
-    block of ``manuscript/config.yaml`` (bound by
+    block of ``docs/manuscript/config.yaml`` (bound by
     ``tests/test_canonical_params.py``) and is consumed by ``mission.py``,
     ``manuscript_variables.py``, and ``figures/plots.py``.
     """
