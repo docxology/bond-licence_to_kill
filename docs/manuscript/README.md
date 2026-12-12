@@ -9,6 +9,24 @@
   referenced by `@fig:laundering` / `@fig:vessel` / `@fig:rogue` /
   `@fig:operations`.
 
+## Sections
+
+| File | Section |
+| --- | --- |
+| [00_abstract.md](00_abstract.md) | Abstract |
+| [01_introduction.md](01_introduction.md) | Introduction |
+| [02_methodology.md](02_methodology.md) | Methodology |
+| [03_results.md](03_results.md) | Results |
+| [04_conclusion.md](04_conclusion.md) | Conclusion |
+| [05_experimental_setup.md](05_experimental_setup.md) | Experimental setup |
+| [06_reproducibility.md](06_reproducibility.md) | Reproducibility |
+| [07_scope_and_related_work.md](07_scope_and_related_work.md) | Scope and related work |
+| [99_references.md](99_references.md) | References |
+
+## Render
+
+Prerequisites: Python 3.11+ with `uv`; Pandoc 3.x and XeLaTeX for the PDF.
+
 Regenerate everything with:
 
 ```bash
