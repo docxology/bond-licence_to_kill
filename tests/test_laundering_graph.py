@@ -100,6 +100,42 @@ def test_cycle_max_cycles_cap():
     assert len(limited) == 1
 
 
+def test_cycle_max_cycles_zero_is_rejected():
+    with pytest.raises(LaunderingGraphError):
+        _triangle().find_cycles(max_cycles=0)
+    with pytest.raises(LaunderingGraphError):
+        analyze_laundering(_triangle(), ["a"], ["c"], max_cycles=0)
+
+
+def test_layering_paths_cap_is_exact_across_many_sink_edges():
+    g = TransactionGraph()
+    for sink in ("B1", "B2", "B3", "B4", "B5"):
+        g.add_transaction(Transaction("S1", sink, 1.0))
+    paths = g.layering_paths(["S1"], ["B1", "B2", "B3", "B4", "B5"], max_paths=2)
+    assert len(paths) == 2
+
+
+def test_layering_paths_cap_stops_after_first_source():
+    g = TransactionGraph()
+    g.add_transaction(Transaction("s1", "b", 1.0))
+    g.add_transaction(Transaction("s2", "b", 1.0))
+    assert g.layering_paths(["s1", "s2"], ["b"], max_paths=1) == (("s1", "b"),)
+
+
+def test_layering_paths_cap_counts_unique_paths_only():
+    g = TransactionGraph()
+    g.add_transaction(Transaction("s", "b", 1.0))
+    g.add_transaction(Transaction("s", "b", 2.0))
+    g.add_transaction(Transaction("s", "c", 3.0))
+    paths = g.layering_paths(["s"], ["b", "c"], max_paths=2)
+    assert set(paths) == {("s", "b"), ("s", "c")}
+
+
+def test_layering_paths_zero_cap_is_rejected():
+    with pytest.raises(LaunderingGraphError):
+        _triangle().layering_paths(["a"], ["b"], max_paths=0)
+
+
 def test_concentration_values():
     g = TransactionGraph()
     g.add_transaction(Transaction("a", "h", 1.0))

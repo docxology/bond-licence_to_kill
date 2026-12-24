@@ -8,7 +8,7 @@ All experiments are deterministic and reproducible under Python
 Each domain module declares its own scenario in a `canonical_*_params()`
 function, and those functions are the *executable* source of truth. The
 domain core is deliberately dependency-free (standard library plus NumPy)
-and does not read YAML, so `manuscript/config.yaml`'s `mission:` block is a
+and does not read YAML, so `docs/manuscript/config.yaml`'s `mission:` block is a
 **declared mirror** of those functions rather than their input.
 
 That mirror is enforced, not trusted: `tests/test_canonical_params.py`

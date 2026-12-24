@@ -28,7 +28,7 @@ closed form:
 The six domains stay honest about each other because they share one
 declaration: the `canonical_*_params()` functions are read by the mission
 adapter, the manuscript token generator, and the figure generators alike,
-and the `mission:` block of `manuscript/config.yaml` is asserted equal to
+and the `mission:` block of `docs/manuscript/config.yaml` is asserted equal to
 them by the test suite. A parameter cannot change in one place and quietly
 survive in another.
 

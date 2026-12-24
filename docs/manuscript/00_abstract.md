@@ -30,10 +30,10 @@ The remaining three carry the campaign from the ledger into the world:
 On the canonical seeded network (codename {{BOND_CODENAME}}, seed {{SEED}})
 the analysis detects {{LAUNDERING_CYCLES}} money-returning cycle(s) and
 {{LAUNDERING_FUNNELS}} funnels across {{LAUNDERING_NODES}} nodes and
-and {{LAUNDERING_EDGES}} directed edges, with {{LAUNDERING_PATHS}} layering
+{{LAUNDERING_EDGES}} directed edges, with {{LAUNDERING_PATHS}} layering
 chains (the exact count) enumerated — a composite layering score of {{LAYERING_SCORE}}
 and an integration score of {{INTEGRATION_SCORE}}.
-profile resolves a gross tonnage of {{VESSEL_GROSS_TONNAGE}} and flags
+The canonical vessel profile resolves a gross tonnage of {{VESSEL_GROSS_TONNAGE}} and flags
 {{VESSEL_ANOMALIES}} forensic anomalies (score {{VESSEL_ANOMALY_SCORE}}).
 The rogue-00 dynamic program over {{ROGUE_HORIZON}} steps returns an optimal
 expected mission value of {{ROGUE_OPTIMAL_VALUE}} with a

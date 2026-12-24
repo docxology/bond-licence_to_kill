@@ -58,7 +58,7 @@ parameter set.
 ## Design principles
 
 The package follows the BOND guardrails exactly. The six domain modules are
-*pure* — infrastructure-free and bond-api-free, importable in any Python 3.10+
+*pure* — infrastructure-free and bond-api-free, importable in any Python 3.11+
 environment (verified by `tests/test_mission.py`). The `MissionProvider`
 adapter in `src/licence_to_kill/mission.py` is the only module that touches
 the frozen `bond-api` protocol, and it simply wires the domain results into
@@ -75,6 +75,6 @@ generator, and the figure generators all read those functions rather than
 carrying their own copies, so a figure cannot depict a scenario the prose
 does not describe.
 
-This manuscript is produced from `manuscript/config.yaml` and
+This manuscript is produced from `docs/manuscript/config.yaml` and
 `src/licence_to_kill/manuscript_variables.py`: every numeric value in the
 prose is injected as a generated token and never hand-authored.
