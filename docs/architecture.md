@@ -51,8 +51,11 @@ them). On top of it:
   ratio ≤ 1/τ). Trivial pass-throughs are excluded by requiring ≥ 2 unique
   counterparts on the dense side.
 - `layering_paths` — bounded enumeration of source→sink chains. The cap is
-  a *reported* quantity, not a hidden one: the canonical network saturates
-  it and the manuscript says so explicitly.
+  a *reported* quantity, not a hidden one: the canonical network's true
+  chain count (720) sits strictly below `DEFAULT_MAX_PATHS` (1000), so the
+  enumeration is exact rather than a capped sample. If a larger network ever
+  reaches the cap, `test_canonical_layering_path_count_is_exact_not_saturated`
+  fails and forces the bound to be re-derived.
 - `propagate_dirty` — iterative re-distribution of dirty mass in proportion
   to edge weight, with out-degree-zero nodes retaining their mass. Converges
   to the pooling distribution; `max_iter` guards ill-posed pure circulations.

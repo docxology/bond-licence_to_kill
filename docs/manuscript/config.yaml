@@ -85,7 +85,10 @@ testing:
 # not their input. It is not decorative: every key below is asserted equal to
 # the corresponding canonical value by tests/test_canonical_params.py, which
 # fails the suite if the two ever drift. Change the Python first, then this
-# block.
+# block. The mirror carries the scenario-defining scalars the manuscript
+# cites; object graphs (legs, gadgets, action tables, the ``model`` handles)
+# stay canonical-only in Python and are listed as deliberate exclusions in
+# that test, so a new canonical parameter cannot go unmirrored silently.
 mission:
   film: "licence_to_kill"
   codename: "ROGUE"
@@ -97,6 +100,7 @@ mission:
     max_cycles: 50
     max_paths: 1000
     funnel_threshold: 1.5
+    layering_weights: [0.4, 0.3, 0.3]
   vessel:
     profile: "Wavekrest"
     cargo_volume_m3: 520.0

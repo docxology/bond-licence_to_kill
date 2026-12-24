@@ -28,7 +28,9 @@ __all__ = [
     "canonical_rogue_params",
     "escalation_path",
     "expected_value_of_policy",
+    "exposure_from_cell",
     "next_alert",
+    "next_exposure_cell",
     "solve_optimal_policy",
 ]
 
@@ -114,6 +116,23 @@ def next_alert(alert: float, model: RogueModel, action_idx: int) -> float:
     return float(min(model.alert_max, alert + alert_increment(model, action_idx)))
 
 
+def exposure_from_cell(exposure_cell: int, model: RogueModel) -> float:
+    """Physical exposure carried by an exposure-lattice cell.
+
+    The dynamic program quantises exposure onto ``exposure_cap + 1`` cells of
+    width ``exposure_step``, so the physical cap is
+    ``exposure_cap * exposure_step``. This and :func:`next_exposure_cell` are
+    the single definition of that transition, used by the DP and by the
+    projection helpers alike.
+    """
+    return float(exposure_cell) * model.exposure_step
+
+
+def next_exposure_cell(exposure_cell: int, model: RogueModel) -> int:
+    """Next exposure-lattice cell, clamped at ``exposure_cap``."""
+    return min(model.exposure_cap, exposure_cell + 1)
+
+
 def blowback_probability(alert: float, exposure: float, model: RogueModel) -> float:
     """Logistic blowback hazard: P(retaliation) = σ(β₀ + β_a·alert + β_e·exposure)."""
     z = model.beta_0 + model.beta_alert * alert + model.beta_exposure * exposure
@@ -136,9 +155,10 @@ def escalation_path(model: RogueModel, actions_indices: Sequence[int]) -> tuple[
     when in fact its final action raises alert to 3.
     """
     alert = 0.0
-    exposure = 0.0
+    exposure_cell = 0
     path: list[dict[str, float | str | int]] = []
     for step_no, action_idx in enumerate(actions_indices):
+        exposure = exposure_from_cell(exposure_cell, model)
         hazard = blowback_probability(alert, exposure, model)
         alert_after = next_alert(alert, model, action_idx)
         path.append(
@@ -152,24 +172,30 @@ def escalation_path(model: RogueModel, actions_indices: Sequence[int]) -> tuple[
             }
         )
         alert = alert_after
-        exposure += model.exposure_step
+        exposure_cell = next_exposure_cell(exposure_cell, model)
     return tuple(path)
 
 
 def expected_value_of_policy(
     model: RogueModel, actions_indices: Sequence[int]
 ) -> tuple[float, tuple[dict[str, float | str | int], ...]]:
-    """Expected net mission value of a concrete action sequence (no RNG)."""
+    """Expected net mission value of a concrete action sequence (no RNG).
+
+    Exposure advances on the same capped lattice as the DP (:func:`next_exposure_cell`),
+    so replaying the optimal sequence reproduces ``optimal_value`` even when
+    ``horizon > exposure_cap``.
+    """
     alert = 0.0
-    exposure = 0.0
+    exposure_cell = 0
     value = 0.0
     for action_idx in actions_indices:
+        exposure = exposure_from_cell(exposure_cell, model)
         hazard = blowback_probability(alert, exposure, model)
         gain = model.gain[action_idx]
         cost = model.escalation_loss * exposure
         value += gain * (1.0 - hazard) - hazard * model.loss_on_blowback - cost
         alert = next_alert(alert, model, action_idx)
-        exposure += model.exposure_step
+        exposure_cell = next_exposure_cell(exposure_cell, model)
     return value, escalation_path(model, actions_indices)
 
 
@@ -214,11 +240,15 @@ def solve_optimal_policy(model: RogueModel) -> RogueReport:
 
     Both state dimensions are quantised: exposure onto an integer lattice
     (``exposure_cap + 1`` cells, each ``exposure_step`` wide) and alert onto
-    ``0 .. alert_max`` via the shared :func:`next_alert` transition. Because
-    the projection functions use the same transition, replaying the returned
-    action sequence through :func:`expected_value_of_policy` reproduces
-    ``optimal_value`` exactly (pinned by
-    ``tests/test_rogue_ops.py::test_dp_value_equals_replayed_optimal_sequence``).
+    ``0 .. alert_max`` via the shared :func:`next_alert` transition. Exposure
+    uses the shared :func:`exposure_from_cell` / :func:`next_exposure_cell`
+    transition too, so the DP, :func:`escalation_path` and
+    :func:`expected_value_of_policy` all clamp at the same cap. Replaying the
+    returned action sequence through :func:`expected_value_of_policy`
+    therefore reproduces ``optimal_value`` exactly, including when
+    ``horizon > exposure_cap`` (pinned by
+    ``tests/test_rogue_ops.py::test_dp_value_equals_replayed_optimal_sequence``
+    and ``test_exposure_cap_is_shared_by_dp_and_replay``).
 
     Returns the exact optimal expected value, the first-period optimal
     action, and the escalation curve that follows from following the optimal
@@ -233,21 +263,18 @@ def solve_optimal_policy(model: RogueModel) -> RogueReport:
     value: list[list[float]] = [[0.0] * (exposure_cap + 1) for _ in range(alert_max + 1)]
     policy: list[list[list[int]]] = []
 
-    def exposure_value(e: int) -> float:
-        return float(e) * model.exposure_step
-
     for _ in range(horizon):
         new_value: list[list[float]] = [[0.0] * (exposure_cap + 1) for _ in range(alert_max + 1)]
         layer_policy: list[list[int]] = [[0] * (exposure_cap + 1) for _ in range(alert_max + 1)]
         for alert in range(alert_max + 1):
             for e in range(exposure_cap + 1):
-                exposure = exposure_value(e)
+                exposure = exposure_from_cell(e, model)
                 best_val = -math.inf
                 best_action = 0
                 for action_idx in range(n_actions):
                     hazard = blowback_probability(float(alert), exposure, model)
                     alert_next = int(next_alert(float(alert), model, action_idx))
-                    e_next = min(exposure_cap, e + 1)
+                    e_next = next_exposure_cell(e, model)
                     immediate = (
                         model.gain[action_idx] * (1.0 - hazard)
                         - hazard * model.loss_on_blowback
@@ -273,7 +300,7 @@ def solve_optimal_policy(model: RogueModel) -> RogueReport:
         action_idx = layer[alert][e]
         action_seq.append(action_idx)
         alert = int(next_alert(float(alert), model, action_idx))
-        e = min(exposure_cap, e + 1)
+        e = next_exposure_cell(e, model)
     escalation = escalation_path(model, action_seq)
     # ``horizon >= 1`` is enforced by ``RogueModel.__post_init__``, so the
     # escalation table always has at least one row here. No ``default=`` and
