@@ -118,8 +118,8 @@ street level (**${{FIN_STREET_PER_GRAM}}** per gram), or
 same value is quietly present at every stage.
 
 Against the Wavekrest-class hold ({{FIN_HOLD_VOLUME_M3}} m³,
-{{FIN_HOLD_MASS_T}} t usable mass), the parcel is
-**{{FIN_MANIFEST_FEASIBLE}}** to fit and needs **{{FIN_TRIPS}}** trip(s).
+{{FIN_HOLD_MASS_T}} t usable mass), the manifest is feasible:
+**{{FIN_MANIFEST_FEASIBLE}}**, and the parcel needs **{{FIN_TRIPS}}** trip(s).
 The money is compact; the hard constraint is the cover cargo that must blend
 with it — not the cash itself.
 

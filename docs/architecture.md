@@ -25,7 +25,7 @@ figures/plots.py         ─────────┘
 
 `mission.py` is the **only** module in the package that imports `bond_api`.
 That is structural, not stylistic: it means the six domain modules stay
-importable in any Python 3.10+ environment even if the path dependency on
+importable in any Python 3.11+ environment even if the path dependency on
 `bond-api` breaks, and it is enforced by
 `tests/test_mission.py::test_pure_domain_modules_are_bond_api_free`, which
 greps each domain module's source for the string `bond_api`.

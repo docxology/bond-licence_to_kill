@@ -163,9 +163,14 @@ class TransactionGraph:
 
     # -- layering detectors ----------------------------------------------
     def find_cycles(self, max_depth: int = 8, max_cycles: int = 50) -> tuple[tuple[str, ...], ...]:
-        """Elementary cycles via depth-limited DFS, canonically deduplicated."""
+        """Elementary cycles via depth-limited DFS, canonically deduplicated.
+
+        ``max_cycles`` is an exact upper bound and must be >= 1.
+        """
         if max_depth < 3:
             raise LaunderingGraphError("max_depth must be >= 3 to detect a cycle")
+        if max_cycles < 1:
+            raise LaunderingGraphError("max_cycles must be >= 1")
         found: set[tuple[str, ...]] = set()
         for start in self.nodes():
             stack: list[tuple[str, list[str]]] = [(start, [start])]
@@ -233,20 +238,37 @@ class TransactionGraph:
         max_depth: int = 8,
         max_paths: int = DEFAULT_MAX_PATHS,
     ) -> tuple[tuple[str, ...], ...]:
-        """Enumerate finite source→sink value paths (the layering chains)."""
+        """Enumerate finite source→sink value paths (the layering chains).
+
+        ``max_paths`` is an exact upper bound on unique paths and must be >= 1.
+        Duplicate node sequences from parallel transactions are collapsed while
+        collecting, so they do not consume the cap.
+        """
+        if max_paths < 1:
+            raise LaunderingGraphError("max_paths must be >= 1")
         source_set = set(sources)
         sink_set = set(sinks)
         found: list[tuple[str, ...]] = []
+        seen: set[tuple[str, ...]] = set()
         for start in sorted(source_set):
+            if len(found) >= max_paths:
+                break
             stack: list[list[str]] = [[start]]
-            while stack and len(found) < max_paths:
+            while stack:
                 path = stack.pop()
                 for edge in self.out_edges(path[-1]):
                     if edge.target in sink_set:
-                        found.append(tuple(path + [edge.target]))
+                        candidate = tuple(path + [edge.target])
+                        if candidate not in seen:
+                            seen.add(candidate)
+                            found.append(candidate)
+                            if len(found) >= max_paths:
+                                break
                     elif edge.target not in path and len(path) < max_depth:
                         stack.append(path + [edge.target])
-        return tuple(dict.fromkeys(found))  # dedupe, preserve first-seen order
+                if len(found) >= max_paths:
+                    break
+        return tuple(found)
 
     # -- integration detectors -------------------------------------------
     def propagate_dirty(
