@@ -1,10 +1,14 @@
-# Code Project Configuration — ROGUE (licence_to_kill)
-# Copy this file to config.yaml and customize. Identity/experiment blocks
-# mirror what `src/licence_to_kill/manuscript_variables.py` reads.
+# Example configuration — verbatim copy of docs/manuscript/config.yaml.
+# Copy this file over config.yaml to start from the maintained defaults; the
+# mirror tests in tests/test_canonical_params.py assert the two stay in sync.
+# licence_to_kill — Licence to Kill (1989) · mission codename ROGUE
+# PROJECT BOND film package: deterministic special-agent mission software.
+# Loaded by scripts/z_generate_manuscript_variables.py (via
+# src/licence_to_kill/manuscript_variables.py) to hydrate manuscript tokens.
 
 paper:
-  title: "Licence to Kill: ROGUE — Special-Agent Mission Software"
-  subtitle: "Deterministic graph, physics, and dynamic-programming modelling of an unsanctioned operation"
+  title: "Licence to Kill: ROGUE — Special-Agent Mission Software for Laundering-Graph, Vessel-Forensic, Rogue-Policy, Narcotics-Finance, Logistics, and Surveillance Analysis"
+  subtitle: "Six deterministic domains — graph detection, marine physics, dynamic programming, cash economics, risk-adjusted routing, and survival-optimal scheduling — behind one unsanctioned operation"
   version: "0.1.0"
 
 authors:
@@ -14,8 +18,9 @@ authors:
     affiliation: "Active Inference Institute"
     corresponding: true
 
-# No DOI/registrar deposit is made, so publication metadata is deliberately
-# empty here.
+# Publication metadata is deliberately minimal: no DOI/registrar fields, so
+# the manuscript never announces a deposit that was not made. Source:
+# https://github.com/docxology/bond-licence_to_kill
 publication:
   github_repository: ""
   repository_url: ""
@@ -28,9 +33,23 @@ keywords:
   - "money laundering detection"
   - "layering"
   - "integration"
+  - "financial-flow graph"
+  - "cycle detection"
   - "vessel forensics"
+  - "gross tonnage"
+  - "marine physics"
   - "rogue operations"
+  - "escalation"
+  - "blowback"
   - "dynamic programming"
+  - "narcotics finance"
+  - "cash physics"
+  - "supply-chain price ladder"
+  - "risk-adjusted routing"
+  - "Dijkstra shortest path"
+  - "0/1 knapsack"
+  - "surveillance detection model"
+  - "survival-optimal scheduling"
   - "deterministic modelling"
   - "reproducible research"
 
@@ -38,6 +57,41 @@ metadata:
   license: "MIT"
   language: "en"
 
+# Render format toggles (kept for parity with sibling film packages).
+render:
+  formats:
+    pdf: true
+    html: true
+    slides: true
+    docx: true
+    epub: true
+
+testing:
+  max_test_failures: 0
+  max_infra_test_failures: 0
+  max_project_test_failures: 0
+
+# Canonical ROGUE analysis parameters.
+#
+# READ THIS BEFORE EDITING. The *executable* source of truth is the set of
+# `canonical_*_params()` functions in the pure domain core:
+#
+#   laundering    → src/licence_to_kill/laundering_graph.py
+#   vessel        → src/licence_to_kill/vessel_forensics.py
+#   rogue         → src/licence_to_kill/rogue_ops.py
+#   finance       → src/licence_to_kill/narcotics_finance.py
+#   logistics     → src/licence_to_kill/operations_logistics.py
+#   surveillance  → src/licence_to_kill/surveillance.py
+#
+# The domain core is deliberately dependency-free (stdlib + numpy) and does
+# NOT read YAML, so this block is the *declared mirror* of those functions,
+# not their input. It is not decorative: every key below is asserted equal to
+# the corresponding canonical value by tests/test_canonical_params.py, which
+# fails the suite if the two ever drift. Change the Python first, then this
+# block. The mirror carries the scenario-defining scalars the manuscript
+# cites; object graphs (legs, gadgets, action tables, the ``model`` handles)
+# stay canonical-only in Python and are listed as deliberate exclusions in
+# that test, so a new canonical parameter cannot go unmirrored silently.
 mission:
   film: "licence_to_kill"
   codename: "ROGUE"
@@ -47,25 +101,41 @@ mission:
     sinks: ["B1", "B2", "B3", "B4"]
     max_depth: 8
     max_cycles: 50
-    max_paths: 200
+    max_paths: 1000
+    funnel_threshold: 1.5
+    layering_weights: [0.4, 0.3, 0.3]
   vessel:
     profile: "Wavekrest"
+    cargo_volume_m3: 520.0
+    block_coefficient: 0.62
+    max_speed_knots: 12.5
     observed:
       cargo_mass_t: 900.0
       declared_displacement_t: 700.0
   rogue:
     horizon: 10
     alert_max: 10
+    exposure_cap: 20
     actions: ["stealth", "covert", "overt"]
   finance:
     value_usd: 5000000.0
     denomination: 100.0
     purity: 0.6
+    base_cost_per_kg: 1500.0
+    hold_volume_m3: 520.0
+    hold_mass_kg: 300000.0
+    stages: ["export", "wholesale", "street"]
   logistics:
     origin: "IC"
     destination: "FL"
     capacity_kg: 25.0
+    speed_knots: 10.0
     endurance_nm: 4257.0
+    refuel_hours: 24.0
   surveillance:
     actions: 5
     detection_threshold: 0.5
+    beta_0: -4.0
+    beta_watch: 1.2
+    beta_signature: 1.5
+    exact_limit: 8

@@ -6,6 +6,8 @@ projection are all exact and reproducible. No mocks, no RNG.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from licence_to_kill.rogue_ops import (
@@ -18,7 +20,9 @@ from licence_to_kill.rogue_ops import (
     canonical_rogue_params,
     escalation_path,
     expected_value_of_policy,
+    exposure_from_cell,
     next_alert,
+    next_exposure_cell,
     solve_optimal_policy,
 )
 
@@ -181,6 +185,44 @@ def test_dp_value_equals_replayed_optimal_sequence():
     sequence = [index[str(step["action"])] for step in report.escalation]
     replayed, _ = expected_value_of_policy(m, sequence)
     assert replayed == pytest.approx(report.optimal_value, abs=1e-9)
+
+
+def test_exposure_transition_is_shared_and_capped():
+    """One exposure transition, used by the DP and the projection helpers alike.
+
+    The DP quantises exposure onto ``exposure_cap + 1`` cells; the replay
+    helpers must clamp identically or the two describe different processes.
+    """
+    m = build_rogue_model()
+    assert exposure_from_cell(0, m) == pytest.approx(0.0)
+    assert exposure_from_cell(3, m) == pytest.approx(3.0 * m.exposure_step)
+    assert next_exposure_cell(0, m) == 1
+    assert next_exposure_cell(m.exposure_cap, m) == m.exposure_cap
+
+
+def test_escalation_exposure_is_capped():
+    """Reported exposure stops at the cap instead of accumulating without bound."""
+    m = replace(build_rogue_model(horizon=4), exposure_cap=2)
+    path = escalation_path(m, [0, 0, 0, 0])
+    assert [step["exposure"] for step in path] == [0.0, 1.0, 2.0, 2.0]
+
+
+def test_exposure_cap_is_shared_by_dp_and_replay():
+    """``horizon > exposure_cap`` must still replay to the DP's exact value.
+
+    Before the shared exposure transition the replay kept charging
+    ``escalation_loss`` on exposure the DP had already saturated, so a valid
+    model with ``horizon > exposure_cap`` diverged silently (DP 8.90 vs replay
+    -64.56 with cap 5 / horizon 25).
+    """
+    m = replace(build_rogue_model(horizon=25, alert_max=10), exposure_cap=5)
+    report = solve_optimal_policy(m)
+    index = {name: i for i, name in enumerate(m.actions)}
+    sequence = [index[str(step["action"])] for step in report.escalation]
+    replayed, path = expected_value_of_policy(m, sequence)
+    assert replayed == pytest.approx(report.optimal_value, abs=1e-9)
+    assert max(float(step["exposure"]) for step in path) == pytest.approx(float(m.exposure_cap))
+    assert max(float(step["exposure"]) for step in report.escalation) <= m.exposure_cap
 
 
 def test_peak_alert_records_the_final_action_consequence():

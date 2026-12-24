@@ -20,6 +20,7 @@ from __future__ import annotations
 import json
 
 import pytest
+import yaml
 
 from licence_to_kill.laundering_graph import (
     analyze_laundering,
@@ -55,6 +56,7 @@ def test_laundering_block_mirrors_canonical(mission_block):
     assert block["max_cycles"] == params["max_cycles"]
     assert block["max_paths"] == params["max_paths"]
     assert block["funnel_threshold"] == pytest.approx(params["funnel_threshold"])
+    assert tuple(block["layering_weights"]) == pytest.approx(params["layering_weights"])
 
 
 def test_vessel_block_mirrors_canonical(mission_block):
@@ -111,6 +113,85 @@ def test_surveillance_block_mirrors_canonical(mission_block):
     assert block["beta_watch"] == pytest.approx(model.beta_watch)
     assert block["beta_signature"] == pytest.approx(model.beta_signature)
     assert block["exact_limit"] == EXACT_ORDER_LIMIT
+
+
+#: Keys mirrored into each ``mission`` block and asserted by the tests above.
+#: A key added to the YAML without a matching assertion — or a deleted
+#: assertion left behind in the YAML — fails ``test_mission_blocks_have_no_
+#: untested_keys``.
+_MIRRORED_BLOCK_KEYS: dict[str, set[str]] = {
+    "laundering": {
+        "sources",
+        "sinks",
+        "max_depth",
+        "max_cycles",
+        "max_paths",
+        "funnel_threshold",
+        "layering_weights",
+    },
+    "vessel": {"profile", "cargo_volume_m3", "block_coefficient", "max_speed_knots", "observed"},
+    "rogue": {"horizon", "alert_max", "exposure_cap", "actions"},
+    "finance": {"value_usd", "denomination", "purity", "base_cost_per_kg", "hold_volume_m3", "hold_mass_kg", "stages"},
+    "logistics": {"origin", "destination", "capacity_kg", "speed_knots", "endurance_nm", "refuel_hours"},
+    "surveillance": {"actions", "detection_threshold", "beta_0", "beta_watch", "beta_signature", "exact_limit"},
+}
+
+#: Canonical parameter keys deliberately not represented as a YAML key: the
+#: value lives elsewhere in the block (``mission.seed``) or is an object graph
+#: whose scalar fields are mirrored explicitly. Everything else in a
+#: ``canonical_*_params()`` dict must appear in the YAML block, so a new
+#: canonical parameter cannot be added without mirroring it.
+_CANONICAL_KEYS_MIRRORED_ELSEWHERE: dict[str, set[str]] = {
+    "laundering": {"seed"},
+    "vessel": set(),
+    "rogue": {"model"},
+    "finance": set(),
+    "logistics": {"legs", "gadgets"},
+    "surveillance": {"model"},
+}
+
+
+def test_mission_blocks_have_no_untested_keys(mission_block):
+    """Every YAML key in a ``mission`` block must be covered by an assertion."""
+    for domain, expected in _MIRRORED_BLOCK_KEYS.items():
+        assert set(mission_block[domain]) == expected, domain
+
+
+def test_every_canonical_param_is_mirrored_or_explicitly_excluded(mission_block):
+    """The mirror must account for every canonical key, not just the ones named.
+
+    The per-domain tests above only checked the keys they explicitly named,
+    so adding a canonical parameter (e.g. ``layering_weights``) left the
+    declared mirror stale while the suite stayed green. This gate closes that
+    gap: a canonical key missing from the YAML block fails unless it is listed
+    in ``_CANONICAL_KEYS_MIRRORED_ELSEWHERE``.
+    """
+    factories = {
+        "laundering": canonical_laundering_params,
+        "vessel": canonical_vessel_params,
+        "rogue": canonical_rogue_params,
+        "finance": canonical_finance_params,
+        "logistics": canonical_logistics_params,
+        "surveillance": canonical_surveillance_params,
+    }
+    for domain, factory in factories.items():
+        canonical_keys = set(factory())
+        mirrored = set(mission_block[domain]) | _CANONICAL_KEYS_MIRRORED_ELSEWHERE[domain]
+        assert canonical_keys - mirrored == set(), domain
+
+
+def test_example_config_matches_the_shipped_config():
+    """``config.yaml.example`` must be usable as documented, not a stale relic.
+
+    Its header told readers to copy it into place, but it recorded the old
+    saturated ``max_paths: 200`` and omitted keys the mirror tests require.
+    The example is now a verbatim copy of the shipped config; parsing both
+    and comparing the parsed documents makes any drift loud.
+    """
+    root = project_root()
+    shipped = yaml.safe_load((root / "docs/manuscript/config.yaml").read_text(encoding="utf-8"))
+    example = yaml.safe_load((root / "docs/manuscript/config.yaml.example").read_text(encoding="utf-8"))
+    assert example == shipped
 
 
 def test_declared_search_bounds_are_consumed_not_just_named():
