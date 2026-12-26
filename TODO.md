@@ -23,29 +23,10 @@ the history.
 
 ### Correctness — things that are wrong
 
-**C1 · The rogue alert lattice truncates the visibility ladder to zero for
-the canonical stealth action.**
-`alert_increment()` returns `int(model.visibility[action_idx])`
-(`src/licence_to_kill/rogue_ops.py:93-109`), so the DP optimises over integer
-alert states and the canonical `stealth` visibility of **0.5** contributes
-*no* alert increase at all. The model is internally self-consistent — the
-optimiser, `escalation_path()`, and `expected_value_of_policy()` all share
-this one transition via `next_alert()` (`rogue_ops.py:112-115`), and the
-suite pins that replaying the optimal sequence reproduces the optimal value
-exactly — but it is coarser than the parameter values suggest, and the
-optimal policy's "stealth is free" shape is an artefact of the lattice
-rather than of the hazard model. Currently disclosed in
-`docs/manuscript/07_scope_and_related_work.md` (Limitations, rogue bullet) and in
-the `alert_increment` docstring rather than fixed.
-*Carried from* `output/verify/licence_to_kill.unresolved.json` *entry 3.*
-**Done looks like:** either a half-integer (or finer) alert lattice in
-`solve_optimal_policy`, or an explicitly integral visibility ladder in
-`DEFAULT_VISIBILITY`, chosen deliberately — both change the canonical
-optimal policy and therefore every pinned `ROGUE_*` token. Whichever is
-chosen, `docs/manuscript/07` loses this bullet and a test asserts that a
-sub-unit-visibility action produces a non-zero alert increase.
-**Command:** `uv run pytest tests/test_rogue_ops.py tests/test_manuscript_variables.py -v`
-(the pinned `ROGUE_*` token assertions must be re-derived, not relaxed).
+**None open.** C1 is remediated (2026-12-26): the rogue DP now optimises over a
+half-unit alert lattice (`ALERT_STEP = 0.5`, 21 states), so the stealth
+visibility of 0.5 contributes one cell (0.5 alert) instead of truncating to
+zero. See "C1 remediation" below for the re-derived tokens and gate evidence.
 
 ### Extension — genuine future work, nothing broken
 
@@ -188,14 +169,15 @@ re-litigated as findings.
   manuscript claims only that the DP is optimal on *every* instance, and
   proves it on an instance where greedy is not. That is a real claim, just a
   narrower one than "it beat greedy here".
-- **`ROGUE_PEAK_ALERT` (3.0) is the alert the closing overt action *leaves
-  behind*, not an alert any step is entered at.** Every step in the optimal
-  policy is entered at alert 0 (see C1), so a peak taken over entering alert
-  would be identically zero and would read as "the optimum never escalates",
-  which is false. The two-series distinction is stated in
-  `docs/manuscript/03_results.md:70-84` and pinned at
-  `tests/test_manuscript_variables.py:289-291`. This is an accepted reporting
-  choice, not a defect.
+- **`ROGUE_PEAK_ALERT` (7.5) is the alert the closing overt action *leaves
+  behind*.** Under the half-unit alert lattice the optimal policy's entering
+  alert climbs from 0.0 to 4.5 over nine stealth steps, and the closing overt
+  action lifts it to 7.5; a peak taken over the entering column alone would
+  report 4.5 and miss the closing escalation. The two-series distinction is
+  stated in `docs/manuscript/03_results.md` and pinned at
+  `tests/test_manuscript_variables.py::test_rogue_peak_alert_token_reports_the_terminal_escalation`
+  and `tests/test_rogue_ops.py::test_peak_alert_records_the_final_action_consequence`.
+  This is an accepted reporting choice, not a defect.
 - **The provenance `input_hash` changed** (`a1cd6fb6…` → `146ef283…`) as a
   necessary consequence of extending hash coverage to all six domains.
   Nothing pinned the old value and `output/` is git-ignored and was
@@ -369,3 +351,34 @@ run here. Re-run the full gate where `[tool.uv.sources]` resolves.
 ## Workflowz review — 2026-11-10
 
 Bounded review coverage: the supplied excerpts of the root guidance, README, existing TODO, Python/runtime and dependency configuration, package initializers, three domain modules, and three phase CLIs were inspected. No new concrete, independently closable improvement survived the evidence gate; existing TODO items were not duplicated. Re-review on a concrete failure or a relevant source/configuration change.
+
+## C1 remediation (2026-12-26)
+
+**C1 closed.** `src/licence_to_kill/rogue_ops.py` now solves the rogue-00 DP on
+a half-integer alert lattice (`ALERT_SCALE = 2`, `ALERT_STEP = 0.5`; 21 alert
+states spanning 0..10) instead of truncating visibility with `int(...)`:
+
+- `alert_increment` returns the step in lattice cells (stealth 0.5 → 1,
+  covert 1.5 → 3, overt 3.0 → 6); `alert_from_cell` / `next_alert_cell` /
+  `next_alert` share one transition across the DP, `escalation_path` and
+  `expected_value_of_policy`.
+- `RogueModel` rejects visibility values that are not multiples of
+  `ALERT_STEP`; `RogueReport` carries `alert_step` and `alert_states`;
+  `policy_cells` is `horizon * alert_states * (exposure_cap + 1)` = 4410.
+- Re-derived canonical tokens (pinned, not relaxed):
+  `ROGUE_OPTIMAL_VALUE = -13.213`, `ROGUE_PEAK_BLOWBACK = 0.957`,
+  `ROGUE_PEAK_ALERT = 7.5`, `ROGUE_TERMINAL_ALERT = 7.5`,
+  `ROGUE_POLICY_CELLS = 4410`, `ROGUE_ALERT_STEP = 0.5`,
+  `ROGUE_ALERT_STATES = 21`; `ROGUE_FIRST_ACTION = stealth`,
+  `ROGUE_LAST_ACTION = overt`. Stealth now escalates, so the expected net
+  mission value is negative under the canonical hazard parameters.
+- Tests: `test_alert_transition_is_shared_and_resolves_sub_unit_visibility`,
+  `test_sub_unit_visibility_action_produces_nonzero_alert_increase`,
+  `test_dp_dominates_every_policy_on_the_canonical_horizon` (brute force over
+  all 3^10 policies), plus re-derived assertions in `test_rogue_ops.py` and
+  `test_manuscript_variables.py`.
+- Docs: `docs/manuscript/02_methodology.md`, `03_results.md`,
+  `05_experimental_setup.md`, `07_scope_and_related_work.md`,
+  `docs/architecture.md`, `docs/testing_philosophy.md`.
+
+Gate results are recorded in the PR that closed this item (see git history).

@@ -58,7 +58,9 @@ auditable. Four independent proofs run in the suite:
   than scoring zero anomalies; and that the anomaly ceilings are the named
   constants, checked just under and just over each threshold.
 - **`test_rogue_ops.py`** — model validation; logistic bounds and
-  monotonicity; escalation projection; the shared integral alert transition;
+  monotonicity; escalation projection; the shared half-unit alert transition and that a
+  sub-unit visibility (stealth 0.5) raises alert rather than truncating to
+  zero;
   that the DP dominates *every* constant policy, not just one; and that
   replaying the DP's own optimal sequence reproduces its value exactly.
 - **`test_narcotics_finance.py`** — price and purity chain; US-note cash

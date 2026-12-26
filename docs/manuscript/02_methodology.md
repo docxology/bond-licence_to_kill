@@ -95,11 +95,13 @@ that follows. No randomness is involved — the result is reproducible to the
 last float.
 
 Both state dimensions are quantised: exposure onto {{ROGUE_EXPOSURE_CELLS}}
-cells and alert onto the integers $0..{{ROGUE_ALERT_MAX}}$. The visibility
-ladder is therefore truncated onto the alert lattice by a single shared
-transition (`next_alert`), which the projection and valuation functions use
-as well. That sharing is what makes the model self-checking: replaying the
-DP's own optimal action sequence through `expected_value_of_policy` must
+cells and alert onto a half-unit lattice of {{ROGUE_ALERT_STATES}} states
+spanning $0..{{ROGUE_ALERT_MAX}}$ in steps of {{ROGUE_ALERT_STEP}}. The
+visibility ladder is therefore quantised onto that lattice by a single shared
+transition (`next_alert` / `next_alert_cell`), which the projection and
+valuation functions use as well; a visibility of 0.5 contributes one half-unit
+cell, not zero. That sharing is what makes the model self-checking: replaying
+the DP's own optimal action sequence through `expected_value_of_policy` must
 reproduce `optimal_value` exactly, and the test suite asserts it does. A
 model whose optimiser and whose reported trajectory used different
 transitions would pass every individual test and still describe a process

@@ -69,23 +69,19 @@ modelled objects*, and the objects are idealised.
   `test_canonical_layering_path_count_is_exact_not_saturated`).
 - The vessel physics ignore sea state, hull fouling, and auxiliary loads;
   endurance is a flat-water, single-speed idealisation.
-- **The rogue model's alert dimension is an integer lattice**, so the
-  visibility ladder is truncated onto it. At the canonical parameters the
-  stealth intensity's visibility ({{ROGUE_STEALTH_VISIBILITY}}) truncates to
-  *no* alert increase, which is why the optimal policy enters every one of
-  its steps at alert 0 and the blowback hazard it faces is driven by
-  exposure alone. Its single escalation is the closing overt action, which
-  leaves alert at {{ROGUE_TERMINAL_ALERT}} with no remaining horizon to be
-  exposed to it — reported as `ROGUE_PEAK_ALERT`
+- **The rogue model discretises both state dimensions.** Alert is quantised
+  onto a half-unit lattice (step {{ROGUE_ALERT_STEP}}, {{ROGUE_ALERT_STATES}}
+  states spanning 0..{{ROGUE_ALERT_MAX}}), so the stealth intensity's
+  visibility ({{ROGUE_STEALTH_VISIBILITY}}) contributes one half-unit cell
+  rather than truncating to zero; visibility values must be multiples of the
+  lattice step. The policy's final escalation is the closing overt action,
+  which leaves alert at {{ROGUE_TERMINAL_ALERT}} with no remaining horizon to
+  be exposed to it — reported as `ROGUE_PEAK_ALERT`
   ({{ROGUE_PEAK_ALERT}}) rather than folded into the entering-alert curve,
-  because a peak taken over entering alert alone is identically zero for
-  this policy and would misdescribe it. This is the most consequential
-  simplification in the package and it is stated here rather than buried:
-  a finer alert lattice, or an explicitly integral visibility ladder, would
-  change the optimal policy. The quantisation is at least *consistent* — the
-  optimiser and the reported trajectory share one transition function, and
-  the test suite pins that replaying the optimal sequence reproduces the
-  optimal value exactly.
+  because a peak taken over entering alert alone would understate the closing
+  escalation. The quantisation is *consistent* — the optimiser and the
+  reported trajectory share one transition function, and the test suite pins
+  that replaying the optimal sequence reproduces the optimal value exactly.
 - The narcotics prices are order-of-magnitude anchors [@dea_prices] rather
   than market data, and the stage multipliers are fixed rather than
   estimated.

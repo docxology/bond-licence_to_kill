@@ -78,31 +78,33 @@ dynamic program evaluates **{{ROGUE_POLICY_CELLS}}** state cells and returns:
   confirming that a revoked-licence operator must build capability
   surreptitiously before any overt strike;
 - a close on **{{ROGUE_LAST_ACTION}}**. The optimal policy holds the
-  least-visible intensity for the whole horizon and spends its escalation on
-  the final step, when there is no remaining future for the raised alert to
+  least-visible intensity for the first nine steps and spends its escalation
+  on the final step, when there is no remaining future for the raised alert to
   damage — the classic finite-horizon end effect, arrived at here without
   being written in;
 - a **peak blowback hazard** of **{{ROGUE_PEAK_BLOWBACK}}**, reached on the
   last step, and a **peak alert** of **{{ROGUE_PEAK_ALERT}}** —
   the level the closing overt action *leaves behind*, which is therefore
-  also the terminal alert ({{ROGUE_TERMINAL_ALERT}}) (@fig:rogue). Read
-  those two numbers carefully, because they say different things. No step
-  in the horizon is ever exposed to that alert: it is raised by the final
-  action and the mission then ends, which is exactly why the dynamic
-  program is willing to buy it. Every step the operator actually faces is
-  *entered* at alert 0, so the hazard he faces climbs on **accumulated
-  exposure** alone — on the integer alert lattice the stealth intensity's
-  visibility rounds to no alert increase at all. That is a boundary of the
-  quantisation, not a claim that stealth is free — Section 7 states it
-  plainly. The distinction is not cosmetic: a peak taken over the alert
-  each step is entered with would report a flat zero for this policy and
-  read as "the optimum never escalates", which is false.
+  also the terminal alert ({{ROGUE_TERMINAL_ALERT}}) (@fig:rogue).
+
+Stealth is not free: the alert lattice resolves half units, so the stealth
+intensity's visibility ({{ROGUE_STEALTH_VISIBILITY}}) adds
+{{ROGUE_ALERT_STEP}} alert on every step it is used. Under the optimal
+policy the alert each step is *entered* with therefore climbs from 0.0 to
+4.5 over the nine stealth steps, and the closing overt action lifts it to
+7.5. The blowback hazard the operator faces climbs on **both accumulated
+exposure and accumulated alert**, reaching {{ROGUE_PEAK_BLOWBACK}} on the
+last step; the expected mission value is negative because the escalating
+hazard prices blowback losses above the modest stealth gains. Taking the peak
+over the alert each step is entered with (4.5) would understate the closing
+overt escalation, which is why `peak_alert` is taken over the level each
+action leaves behind.
 
 ![Rogue-00 escalation under the optimal policy. Two alert series are drawn:
-the level each step is *entered* with (flat at zero here) and the level each
-step's own action *leaves behind* — the second is the only one that shows
-the closing overt escalation. Exposure and the blowback hazard climb
-throughout.](figures/rogue_escalation.png){#fig:rogue}
+the level each step is *entered* with (climbing by {{ROGUE_ALERT_STEP}} per
+stealth step) and the level each step's own action *leaves behind* — the
+second shows the closing overt escalation. Exposure, alert, and the blowback
+hazard climb throughout.](figures/rogue_escalation.png){#fig:rogue}
 
 ## 3.4 Narcotics-finance economics
 

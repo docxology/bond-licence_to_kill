@@ -424,6 +424,8 @@ def generate_variables(logistics_network: OperationNetwork | None = None) -> dic
         "ROGUE_PEAK_BLOWBACK": f"{rogue.peak_blowback:.3f}",
         "ROGUE_ACTION_CARD": " / ".join(str(a) for a in rogue.actions),
         "ROGUE_POLICY_CELLS": str(rogue.policy_cells),
+        "ROGUE_ALERT_STEP": f"{rogue.alert_step:.1f}",
+        "ROGUE_ALERT_STATES": str(rogue.alert_states),
         "ROGUE_STEALTH_VISIBILITY": f"{float(rogue_params['model'].visibility[0]):.1f}",
         "ROGUE_EXPOSURE_CAP": str(rogue_params["exposure_cap"]),
         "ROGUE_EXPOSURE_CELLS": str(int(rogue_params["exposure_cap"]) + 1),
