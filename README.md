@@ -166,3 +166,7 @@ resolved against the recorded copy in `vendor/bond-api` (see above). Author:
 Daniel Ari Friedman (Active Inference Institute). Start with
 [`docs/agent_instructions.md`](docs/agent_instructions.md) before changing
 anything; the [documentation index](docs/README.md) lists the rest of the guides.
+
+## License
+
+This repository is released under the [MIT License](LICENSE).

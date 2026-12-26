@@ -1,6 +1,7 @@
 cff-version: 1.2.0
 message: If you use this software, please cite it using the metadata from this file.
 title: "Licence to Kill: ROGUE — Special-Agent Mission Software"
+repository-code: "https://github.com/docxology/bond-licence_to_kill"
 authors:
   - family-names: Friedman
     given-names: Daniel Ari
