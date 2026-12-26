@@ -13,4 +13,5 @@
 | [manuscript/README.md](manuscript/README.md) | Manuscript build instructions |
 | [api/README.md](api/README.md) | API reference overview |
 | [api/index.md](api/index.md) | API index |
+| [api/AGENTS.md](api/AGENTS.md) | Frozen protocol contract, domain entry points, and manuscript token interface |
 | [releases/v0.1.0.md](releases/v0.1.0.md) | Release notes v0.1.0 |
