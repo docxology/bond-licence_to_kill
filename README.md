@@ -168,6 +168,11 @@ Daniel Ari Friedman (Active Inference Institute). Start with
 [`docs/agent_instructions.md`](docs/agent_instructions.md) before changing
 anything; the [documentation index](docs/README.md) lists the rest of the guides.
 
+## Release history
+
+See [`CHANGELOG.md`](CHANGELOG.md) for notable changes (Keep a Changelog); the
+API reference lives in [`docs/api/README.md`](docs/api/README.md).
+
 ## License
 
 This repository is released under the [MIT License](LICENSE).

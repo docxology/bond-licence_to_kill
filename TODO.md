@@ -389,3 +389,10 @@ Gate results are recorded in the PR that closed this item (see git history).
 gate step uses `uv run --locked ...`; README quick start and
 `docs/guides/getting-started.md` use `uv sync --locked --extra dev`. A
 `pyproject.toml` change without a matching `uv.lock` update fails at sync.
+||||||| 2941bea
+## docs/api and CHANGELOG conformance (2026-12-26)
+
+`docs/api/README.md`, `docs/api/index.md`, and the new `docs/api/AGENTS.md`
+document the frozen `MissionProvider` contract, the six domain module entry
+points, and the manuscript token interface; `README.md` links
+`CHANGELOG.md`. `docs/documentation-index.md` lists the new file.

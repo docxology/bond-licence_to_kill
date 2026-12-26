@@ -6,6 +6,10 @@ All notable changes to `bond-licence_to_kill` are documented here. The format fo
 
 ## [Unreleased]
 
+### Added
+
+- `docs/api/AGENTS.md` documents the frozen `MissionProvider` contract, domain module entry points, and manuscript token interface; `docs/api/README.md` and `docs/api/index.md` now link it and enumerate the API surfaces. `README.md` links `CHANGELOG.md`.
+
 ### Changed
 
 - CI now syncs with `uv sync --locked --extra dev` and runs every gate with `uv run --locked`, so a stale `uv.lock` fails the workflow instead of being silently refreshed; README and getting-started quick start now use the locked sync.
