@@ -393,3 +393,10 @@ Gate results are recorded in the PR that closed this item (see git history).
 document the frozen `MissionProvider` contract, the six domain module entry
 points, and the manuscript token interface; `README.md` links
 `CHANGELOG.md`. `docs/documentation-index.md` lists the new file.
+
+## CI lockfile hardening (2026-12-26)
+
+`.github/workflows/ci.yml` now runs `uv sync --locked --extra dev` and every
+gate step uses `uv run --locked ...`; README quick start and
+`docs/guides/getting-started.md` use `uv sync --locked --extra dev`. A
+`pyproject.toml` change without a matching `uv.lock` update fails at sync.
