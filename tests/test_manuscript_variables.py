@@ -27,7 +27,7 @@ from licence_to_kill.operations_logistics import (
     direct_leg,
     shortest_path,
 )
-from licence_to_kill.rogue_ops import canonical_rogue_params, solve_optimal_policy
+from licence_to_kill.rogue_ops import ALERT_STEP, canonical_rogue_params, solve_optimal_policy
 from licence_to_kill.surveillance import (
     EXACT_ORDER_LIMIT,
     analyze_surveillance,
@@ -195,6 +195,8 @@ _PARAMETER_BINDINGS = {
     "SURV_THRESHOLD": lambda: f"{canonical_surveillance_params()['model'].detection_threshold:.2f}",
     "SURV_EXACT_LIMIT": lambda: str(EXACT_ORDER_LIMIT),
     "ROGUE_EXPOSURE_CAP": lambda: str(canonical_rogue_params()["exposure_cap"]),
+    "ROGUE_ALERT_STEP": lambda: f"{ALERT_STEP:.1f}",
+    "ROGUE_ALERT_STATES": lambda: str(canonical_rogue_params()["model"].alert_cells),
     "VESSEL_CARGO_DENSITY_CEILING": lambda: f"{CARGO_DENSITY_CEILING:.1f}",
     "VESSEL_DISPLACEMENT_TOLERANCE": lambda: f"{DISPLACEMENT_TOLERANCE:.0%}",
 }
@@ -383,6 +385,32 @@ def test_rogue_peak_alert_token_reports_the_terminal_escalation():
     assert tokens["ROGUE_PEAK_ALERT"] == f"{report.peak_alert:.1f}"
     assert tokens["ROGUE_TERMINAL_ALERT"] == f"{report.terminal_alert:.1f}"
     assert float(tokens["ROGUE_PEAK_ALERT"]) > 0.0, "a flat-zero peak alert hides the final overt action"
+
+
+def test_rogue_tokens_are_re_derived_on_the_half_unit_alert_lattice():
+    """Pinned ROGUE_* tokens re-derived from the half-unit alert lattice (C1).
+
+    Stealth (visibility 0.5) now contributes 0.5 alert per step, so the
+    canonical optimum is -13.213 (expectation includes blowback losses on
+    the escalating hazard), peak blowback 0.957, entering alert climbs to
+    4.5, and the closing overt leaves 7.5. The lattice is 21 states of width
+    0.5, so the DP evaluates 10 * 21 * 21 = 4410 cells.
+    """
+    tokens = generate_variables()
+    report = solve_optimal_policy(canonical_rogue_params()["model"])
+    assert tokens["ROGUE_ALERT_STEP"] == "0.5"
+    assert tokens["ROGUE_ALERT_STATES"] == "21"
+    assert tokens["ROGUE_POLICY_CELLS"] == "4410"
+    assert tokens["ROGUE_OPTIMAL_VALUE"] == "-13.213"
+    assert tokens["ROGUE_PEAK_BLOWBACK"] == "0.957"
+    assert tokens["ROGUE_PEAK_ALERT"] == "7.5"
+    assert tokens["ROGUE_TERMINAL_ALERT"] == "7.5"
+    assert tokens["ROGUE_FIRST_ACTION"] == "stealth"
+    assert tokens["ROGUE_LAST_ACTION"] == "overt"
+    # The tokens are live functions of the re-derived report, not literals.
+    assert tokens["ROGUE_OPTIMAL_VALUE"] == f"{report.optimal_value:.3f}"
+    assert tokens["ROGUE_PEAK_BLOWBACK"] == f"{report.peak_blowback:.3f}"
+    assert tokens["ROGUE_POLICY_CELLS"] == str(report.policy_cells)
 
 
 def test_every_generated_token_is_used_somewhere():

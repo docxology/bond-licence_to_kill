@@ -22,6 +22,9 @@ from typing import Any, Sequence
 __all__ = [
     "RogueModel",
     "RogueReport",
+    "ALERT_SCALE",
+    "ALERT_STEP",
+    "alert_from_cell",
     "alert_increment",
     "blowback_probability",
     "build_rogue_model",
@@ -30,13 +33,21 @@ __all__ = [
     "expected_value_of_policy",
     "exposure_from_cell",
     "next_alert",
+    "next_alert_cell",
     "next_exposure_cell",
     "solve_optimal_policy",
 ]
 
 #: Default action ladder: (stealth, covert, overt).
 DEFAULT_ACTIONS = ("stealth", "covert", "overt")
-#: How much each action raises the alert level.
+#: Alert lattice resolution: the DP's alert states are multiples of
+#: ``ALERT_STEP = 1 / ALERT_SCALE`` (half-integers: 0.0, 0.5, ..., alert_max).
+#: A visibility below 1.0 therefore contributes a real, non-zero alert step
+#: instead of being truncated away.
+ALERT_SCALE = 2
+ALERT_STEP = 1.0 / ALERT_SCALE
+#: How much each action raises the alert level. Every value must be a multiple
+#: of ``ALERT_STEP``; enforced by ``RogueModel.__post_init__``.
 DEFAULT_VISIBILITY = (0.5, 1.5, 3.0)
 #: Expected mission-progress gain per action.
 DEFAULT_GAINS = (0.8, 1.6, 3.0)
@@ -70,8 +81,16 @@ class RogueModel:
             raise ValueError("at least one action is required")
         if any(v < 0.0 for v in self.visibility):
             raise ValueError("visibility must be non-negative")
+        for visibility in self.visibility:
+            if abs(visibility * ALERT_SCALE - round(visibility * ALERT_SCALE)) > 1e-9:
+                raise ValueError(f"visibility {visibility} is not a multiple of the alert lattice step {ALERT_STEP}")
         if self.exposure_cap <= 0:
             raise ValueError("exposure_cap must be positive")
+
+    @property
+    def alert_cells(self) -> int:
+        """Number of alert-lattice cells from 0 to ``alert_max`` inclusive."""
+        return int(round(self.alert_max * ALERT_SCALE)) + 1
 
 
 def build_rogue_model(horizon: int = 10, alert_max: int = 10) -> RogueModel:
@@ -92,28 +111,44 @@ def build_rogue_model(horizon: int = 10, alert_max: int = 10) -> RogueModel:
     )
 
 
-def alert_increment(model: RogueModel, action_idx: int) -> int:
-    """Integral alert step an action contributes on the DP's alert lattice.
+def alert_from_cell(alert_cell: int, model: RogueModel) -> float:
+    """Physical alert level carried by an alert-lattice cell.
 
-    The dynamic program in :func:`solve_optimal_policy` optimises over the
-    *integer* alert states ``0 .. alert_max``, so the visibility ladder is
-    quantised by truncation onto that lattice. This function is the single
-    definition of that transition; :func:`escalation_path` and
-    :func:`expected_value_of_policy` use it too, so the projected escalation
-    curve is the curve the DP actually optimised rather than a differently
-    quantised one.
-
-    Consequence worth knowing: a visibility below 1.0 (the canonical
-    ``stealth`` action at 0.5) contributes **no** alert on this lattice. That
-    is a documented modelling boundary of the integer lattice, not an
-    accident — see ``docs/manuscript/07_scope_and_related_work.md``.
+    The dynamic program quantises alert onto ``model.alert_cells`` half-unit
+    cells (``ALERT_SCALE = 2`` cells per alert unit): cell ``c`` is alert
+    ``c * ALERT_STEP``. This and :func:`next_alert_cell` are the single
+    definition of the alert transition, used by the DP and the projection
+    helpers alike.
     """
-    return int(model.visibility[action_idx])
+    del model  # the lattice step is global; the model argument keeps the API parallel
+    return float(alert_cell) * ALERT_STEP
+
+
+def alert_increment(model: RogueModel, action_idx: int) -> int:
+    """Alert step, in lattice cells, that an action contributes on the DP lattice.
+
+    The dynamic program optimises over the *half-integer* alert states
+    ``0.0, 0.5, ..., alert_max`` (``ALERT_SCALE = 2`` cells per alert unit),
+    so the visibility ladder is quantised onto that lattice by a single shared
+    transition. This function returns the step in cells: stealth 0.5 -> 1 cell,
+    covert 1.5 -> 3 cells, overt 3.0 -> 6 cells. Because the lattice resolves
+    half units, a visibility below 1.0 contributes a non-zero alert increase
+    (it is no longer truncated to zero). :func:`next_alert`,
+    :func:`next_alert_cell`, :func:`escalation_path` and
+    :func:`expected_value_of_policy` all use this definition, so the projected
+    escalation curve is the curve the DP actually optimised.
+    """
+    return int(round(model.visibility[action_idx] * ALERT_SCALE))
+
+
+def next_alert_cell(alert_cell: int, model: RogueModel, action_idx: int) -> int:
+    """Next alert-lattice cell after taking ``action_idx``, clamped at ``alert_max``."""
+    return min(model.alert_cells - 1, alert_cell + alert_increment(model, action_idx))
 
 
 def next_alert(alert: float, model: RogueModel, action_idx: int) -> float:
-    """Alert level after taking ``action_idx``, clamped at ``alert_max``."""
-    return float(min(model.alert_max, alert + alert_increment(model, action_idx)))
+    """Physical alert level after taking ``action_idx``, clamped at ``alert_max``."""
+    return float(min(model.alert_max, alert + alert_increment(model, action_idx) * ALERT_STEP))
 
 
 def exposure_from_cell(exposure_cell: int, model: RogueModel) -> float:
@@ -219,6 +254,10 @@ class RogueReport:
     #: Alert level standing when the horizon ends (nothing is left to be
     #: exposed to it — this is the finite-horizon end effect, priced at zero).
     terminal_alert: float
+    #: Width of one alert-lattice cell (0.5 on the canonical half-unit lattice).
+    alert_step: float = ALERT_STEP
+    #: Number of alert states the DP optimised over, including both endpoints.
+    alert_states: int = 0
 
     def as_dict(self) -> dict[str, object]:
         return {
@@ -230,6 +269,8 @@ class RogueReport:
             "peak_blowback": self.peak_blowback,
             "peak_alert": self.peak_alert,
             "terminal_alert": self.terminal_alert,
+            "alert_step": self.alert_step,
+            "alert_states": self.alert_states,
             "policy_cells": self.policy_cells,
             "escalation": [dict(e) for e in self.escalation],
         }
@@ -240,7 +281,8 @@ def solve_optimal_policy(model: RogueModel) -> RogueReport:
 
     Both state dimensions are quantised: exposure onto an integer lattice
     (``exposure_cap + 1`` cells, each ``exposure_step`` wide) and alert onto
-    ``0 .. alert_max`` via the shared :func:`next_alert` transition. Exposure
+    the half-integer lattice ``0.0, 0.5, ..., alert_max`` (``alert_max * 2 + 1``
+    cells) via the shared :func:`next_alert_cell` transition. Exposure
     uses the shared :func:`exposure_from_cell` / :func:`next_exposure_cell`
     transition too, so the DP, :func:`escalation_path` and
     :func:`expected_value_of_policy` all clamp at the same cap. Replaying the
@@ -258,22 +300,24 @@ def solve_optimal_policy(model: RogueModel) -> RogueReport:
     horizon, alert_max = model.horizon, model.alert_max
     exposure_cap = model.exposure_cap
     n_actions = len(model.actions)
+    alert_cells = model.alert_cells
 
-    # value[alert][e] for the current remaining-horizon layer.
-    value: list[list[float]] = [[0.0] * (exposure_cap + 1) for _ in range(alert_max + 1)]
+    # value[alert_cell][e] for the current remaining-horizon layer.
+    value: list[list[float]] = [[0.0] * (exposure_cap + 1) for _ in range(alert_cells)]
     policy: list[list[list[int]]] = []
 
     for _ in range(horizon):
-        new_value: list[list[float]] = [[0.0] * (exposure_cap + 1) for _ in range(alert_max + 1)]
-        layer_policy: list[list[int]] = [[0] * (exposure_cap + 1) for _ in range(alert_max + 1)]
-        for alert in range(alert_max + 1):
+        new_value: list[list[float]] = [[0.0] * (exposure_cap + 1) for _ in range(alert_cells)]
+        layer_policy: list[list[int]] = [[0] * (exposure_cap + 1) for _ in range(alert_cells)]
+        for alert_cell in range(alert_cells):
+            alert = alert_from_cell(alert_cell, model)
             for e in range(exposure_cap + 1):
                 exposure = exposure_from_cell(e, model)
                 best_val = -math.inf
                 best_action = 0
                 for action_idx in range(n_actions):
-                    hazard = blowback_probability(float(alert), exposure, model)
-                    alert_next = int(next_alert(float(alert), model, action_idx))
+                    hazard = blowback_probability(alert, exposure, model)
+                    alert_next = next_alert_cell(alert_cell, model, action_idx)
                     e_next = next_exposure_cell(e, model)
                     immediate = (
                         model.gain[action_idx] * (1.0 - hazard)
@@ -284,8 +328,8 @@ def solve_optimal_policy(model: RogueModel) -> RogueReport:
                     if candidate > best_val:
                         best_val = candidate
                         best_action = action_idx
-                new_value[alert][e] = best_val
-                layer_policy[alert][e] = best_action
+                new_value[alert_cell][e] = best_val
+                layer_policy[alert_cell][e] = best_action
         value = new_value
         policy.append(layer_policy)
 
@@ -293,13 +337,13 @@ def solve_optimal_policy(model: RogueModel) -> RogueReport:
     first_action = model.actions[policy[-1][0][0]]
 
     # Follow the optimal policy to build the escalation curve.
-    alert = 0
+    alert_cell = 0
     e = 0
     action_seq: list[int] = []
     for layer in reversed(policy):
-        action_idx = layer[alert][e]
+        action_idx = layer[alert_cell][e]
         action_seq.append(action_idx)
-        alert = int(next_alert(float(alert), model, action_idx))
+        alert_cell = next_alert_cell(alert_cell, model, action_idx)
         e = next_exposure_cell(e, model)
     escalation = escalation_path(model, action_seq)
     # ``horizon >= 1`` is enforced by ``RogueModel.__post_init__``, so the
@@ -317,9 +361,11 @@ def solve_optimal_policy(model: RogueModel) -> RogueReport:
         first_action=first_action,
         escalation=escalation,
         peak_blowback=peak_blowback,
-        policy_cells=len(policy) * (alert_max + 1) * (exposure_cap + 1),
+        policy_cells=len(policy) * alert_cells * (exposure_cap + 1),
         peak_alert=peak_alert,
         terminal_alert=terminal_alert,
+        alert_step=ALERT_STEP,
+        alert_states=alert_cells,
     )
 
 

@@ -92,24 +92,26 @@ logistic hazard; `solve_optimal_policy` is exact backward induction over the
 `(step, alert, exposure)` lattice, returning the optimal value, the first
 action, the escalation curve, and the lattice size.
 
-The load-bearing detail is `next_alert` / `alert_increment`: **one** shared
-definition of the alert transition, used by the DP, by `escalation_path`,
-and by `expected_value_of_policy`. Before it was factored out, the DP
-truncated visibility onto the integer lattice while the projection used raw
-floats — the optimiser and the reported trajectory described different
-processes, and every individual test still passed. The invariant that pins
-it now is
+The load-bearing detail is `next_alert_cell` / `alert_from_cell` /
+`alert_increment`: **one** shared definition of the alert transition, used by
+the DP, by `escalation_path`, and by `expected_value_of_policy`. Alert states
+are the half-integer lattice 0.0, 0.5, ..., `alert_max` (`ALERT_STEP = 0.5`,
+`model.alert_cells = alert_max * 2 + 1` states); `alert_increment` returns the
+step in cells (stealth 0.5 → 1, covert 1.5 → 3, overt 3.0 → 6), so a sub-unit
+visibility contributes a non-zero alert increase instead of truncating to
+zero. Visibility values that are not multiples of `ALERT_STEP` are rejected at
+model construction. The invariant that pins the shared transition is
 `tests/test_rogue_ops.py::test_dp_value_equals_replayed_optimal_sequence`:
 replaying the DP's own action sequence must reproduce its value exactly.
 
 Each escalation row carries both the alert the step is *entered* with
 (`alert`, what its hazard is priced on) and the alert its own action leaves
 behind (`alert_after`). `RogueReport.peak_alert` / `terminal_alert` are
-taken over the latter. The reason is not tidiness: the canonical optimum is
-nine stealth steps then one overt close, so the entering-alert column is
-identically zero and a "peak alert" read off it reports 0.0 — a number
-structurally incapable of showing the escalation the policy actually
-chooses. `test_peak_alert_records_the_final_action_consequence` pins the
+taken over the latter. The reason is not tidiness: under the canonical
+optimum (nine stealth steps then one overt close) the entering alert climbs
+from 0.0 to 4.5, and the closing overt action lifts it to 7.5 — so a "peak
+alert" read off the entering column alone reports 4.5 and misses the closing
+escalation. `test_peak_alert_records_the_final_action_consequence` pins the
 gap between the two.
 
 ### `narcotics_finance.py` — cash economics and manifest physics

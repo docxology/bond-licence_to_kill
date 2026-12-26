@@ -52,11 +52,12 @@ every value is an injected token read from the same functions.
 
 ## Rogue-00 risk model
 
-- Horizon {{ROGUE_HORIZON}} steps; discrete alert states
-  0..{{ROGUE_ALERT_MAX}}.
+- Horizon {{ROGUE_HORIZON}} steps; discrete alert states on a half-unit
+  lattice of {{ROGUE_ALERT_STATES}} states spanning 0..{{ROGUE_ALERT_MAX}} in
+  steps of {{ROGUE_ALERT_STEP}}.
 - Action card *{{ROGUE_ACTION_CARD}}* with visibility and gain ladders,
-  truncated onto the integer alert lattice by the shared `next_alert`
-  transition.
+  quantised onto that lattice by the shared `next_alert` / `next_alert_cell`
+  transition (stealth 0.5 = one half-unit cell).
 - Continuous exposure quantised onto a {{ROGUE_EXPOSURE_CELLS}}-cell lattice
   (`exposure_cap {{ROGUE_EXPOSURE_CAP}}`), giving a backward-induction
   lattice of {{ROGUE_POLICY_CELLS}} state cells.
