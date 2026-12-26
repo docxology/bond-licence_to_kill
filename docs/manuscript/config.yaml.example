@@ -1,6 +1,3 @@
-# Example configuration — verbatim copy of docs/manuscript/config.yaml.
-# Copy this file over config.yaml to start from the maintained defaults; the
-# mirror tests in tests/test_canonical_params.py assert the two stay in sync.
 # licence_to_kill — Licence to Kill (1989) · mission codename ROGUE
 # PROJECT BOND film package: deterministic special-agent mission software.
 # Loaded by scripts/z_generate_manuscript_variables.py (via
@@ -139,3 +136,6 @@ mission:
     beta_watch: 1.2
     beta_signature: 1.5
     exact_limit: 8
+
+files:
+  - standard_compliance_summary.md

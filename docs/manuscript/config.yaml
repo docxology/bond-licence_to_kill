@@ -136,3 +136,6 @@ mission:
     beta_watch: 1.2
     beta_signature: 1.5
     exact_limit: 8
+
+files:
+  - standard_compliance_summary.md
