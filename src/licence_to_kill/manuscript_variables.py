@@ -44,6 +44,7 @@ from licence_to_kill.operations_logistics import (
     analyze_operations_logistics,
     canonical_logistics_params,
     direct_leg,
+    greedy_value_density,
 )
 from licence_to_kill.rogue_ops import RogueReport, canonical_rogue_params, solve_optimal_policy
 from licence_to_kill.surveillance import (
@@ -357,6 +358,9 @@ def generate_variables(logistics_network: OperationNetwork | None = None) -> dic
     vessel_profile = vessel_params["profile"]
 
     route = logistics.route
+    # The greedy value-density contrast is measured from the same canonical
+    # gadget set, never asserted from a hand-typed number.
+    greedy = greedy_value_density(logistics_params["gadgets"], float(logistics_params["capacity_kg"]))
     # The direct single leg — the baseline the manuscript compares against.
     # The SAME network that produced the route is read here, so the injected
     # test network (where direct leg != distance-minimal path) binds both.
@@ -466,6 +470,10 @@ def generate_variables(logistics_network: OperationNetwork | None = None) -> dic
         "LOG_KNAPSACK_ITEMS": str(len(logistics.loadout.names)),
         "LOG_KNAPSACK_VALUE": f"{logistics.loadout.value:.0f}",
         "LOG_KNAPSACK_WEIGHT": f"{logistics.loadout.weight_kg:.1f}",
+        "LOG_GREEDY_ITEMS": str(len(greedy.names)),
+        "LOG_GREEDY_VALUE": f"{greedy.value:.0f}",
+        "LOG_GREEDY_WEIGHT": f"{greedy.weight_kg:.1f}",
+        "LOG_GREEDY_GAP": f"{logistics.loadout.value - greedy.value:.0f}",
         # logistics declared parameters
         "LOG_CAPACITY_KG": f"{float(logistics_params['capacity_kg']):.0f}",
         "LOG_SPEED_KNOTS": f"{float(logistics_params['speed_knots']):.0f}",
