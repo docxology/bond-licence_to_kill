@@ -382,3 +382,10 @@ states spanning 0..10) instead of truncating visibility with `int(...)`:
   `docs/architecture.md`, `docs/testing_philosophy.md`.
 
 Gate results are recorded in the PR that closed this item (see git history).
+
+## docs/api and CHANGELOG conformance (2026-12-26)
+
+`docs/api/README.md`, `docs/api/index.md`, and the new `docs/api/AGENTS.md`
+document the frozen `MissionProvider` contract, the six domain module entry
+points, and the manuscript token interface; `README.md` links
+`CHANGELOG.md`. `docs/documentation-index.md` lists the new file.
