@@ -382,3 +382,10 @@ states spanning 0..10) instead of truncating visibility with `int(...)`:
   `docs/architecture.md`, `docs/testing_philosophy.md`.
 
 Gate results are recorded in the PR that closed this item (see git history).
+
+## CI lockfile hardening (2026-12-26)
+
+`.github/workflows/ci.yml` now runs `uv sync --locked --extra dev` and every
+gate step uses `uv run --locked ...`; README quick start and
+`docs/guides/getting-started.md` use `uv sync --locked --extra dev`. A
+`pyproject.toml` change without a matching `uv.lock` update fails at sync.

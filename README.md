@@ -67,8 +67,9 @@ permutation search. There is no Monte Carlo anywhere in the package.
 
 ```bash
 # Install. bond-api is vendored in this repository (vendor/bond-api), so a
-# clone resolves on its own — no sibling checkout to point at.
-uv sync --extra dev
+# clone resolves on its own — no sibling checkout to point at. --locked makes
+# uv fail if pyproject.toml and uv.lock have drifted instead of rewriting the lock.
+uv sync --locked --extra dev
 
 # The gate: tests + >= 90 % line and branch coverage on src/
 uv run pytest tests/ --cov=src --cov-fail-under=90

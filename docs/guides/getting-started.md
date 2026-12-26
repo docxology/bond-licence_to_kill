@@ -5,7 +5,7 @@ Licence to Kill: ROGUE — deterministic special-agent mission software spanning
 ## Install and run local checks
 
 ```bash
-uv sync --extra dev
+uv sync --locked --extra dev
 uv run python scripts/00_preflight.py
 ```
 

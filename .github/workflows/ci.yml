@@ -21,19 +21,19 @@ jobs:
           enable-cache: true
 
       - name: Sync dependencies
-        run: uv sync --extra dev
+        run: uv sync --locked --extra dev
 
       - name: Lint
-        run: uv run ruff check src/ scripts/ tests/
+        run: uv run --locked ruff check src/ scripts/ tests/
 
       - name: Format check
-        run: uv run ruff format --check src/ scripts/ tests/
+        run: uv run --locked ruff format --check src/ scripts/ tests/
 
       - name: Type check
-        run: uv run mypy src/ scripts/
+        run: uv run --locked mypy src/ scripts/
 
       - name: Tests and coverage
-        run: uv run pytest tests/ --cov=src --cov-fail-under=90
+        run: uv run --locked pytest tests/ --cov=src --cov-fail-under=90
 
       - name: Vendored bond-api provenance
-        run: uv run python scripts/vendor.py --check
+        run: uv run --locked python scripts/vendor.py --check
