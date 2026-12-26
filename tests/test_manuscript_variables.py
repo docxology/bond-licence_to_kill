@@ -163,8 +163,8 @@ def test_domain_extension_tokens():
     assert tokens["FIN_BILLS"] == "50,000"
     # logistics
     assert tokens["LOG_ROUTE"] == "IC → HK → FL"
-    assert tokens["LOG_KNAPSACK_VALUE"] == "32"
-    assert tokens["LOG_KNAPSACK_WEIGHT"] == "17.7"
+    assert tokens["LOG_KNAPSACK_VALUE"] == "46"
+    assert tokens["LOG_KNAPSACK_WEIGHT"] == "24.7"
     assert tokens["LOG_RISK_REDUCTION"] == "30.7%"
     # surveillance
     assert tokens["SURV_SUCCESS"] == "0.263"
@@ -376,6 +376,22 @@ def test_layering_ranking_tokens_are_live_and_consistent():
     assert tokens["LAYERING_RANKING_SAMPLES"] == str(len(_RANKING_SIMPLEX))
     assert tokens["LAYERING_RANKING_STABILITY"] == f"{share:.0%}"
     assert 0.0 < share < 1.0
+
+
+def test_greedy_contrast_tokens_are_live_on_the_canonical_instance():
+    """LOG_GREEDY_* tokens carry the measured greedy contrast (TODO E1)."""
+    from licence_to_kill.operations_logistics import canonical_logistics_params, greedy_value_density
+
+    tokens = generate_variables()
+    params = canonical_logistics_params()
+    greedy = greedy_value_density(params["gadgets"], float(params["capacity_kg"]))
+    assert tokens["LOG_GREEDY_ITEMS"] == "4"
+    assert tokens["LOG_GREEDY_VALUE"] == "36"
+    assert tokens["LOG_GREEDY_WEIGHT"] == "17.7"
+    assert tokens["LOG_GREEDY_GAP"] == "10"
+    assert tokens["LOG_GREEDY_VALUE"] == f"{greedy.value:.0f}"
+    assert tokens["LOG_GREEDY_WEIGHT"] == f"{greedy.weight_kg:.1f}"
+    assert float(tokens["LOG_GREEDY_VALUE"]) < float(tokens["LOG_KNAPSACK_VALUE"])
 
 
 def test_rogue_peak_alert_token_reports_the_terminal_escalation():

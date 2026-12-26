@@ -30,25 +30,7 @@ zero. See "C1 remediation" below for the re-derived tokens and gate evidence.
 
 ### Extension — genuine future work, nothing broken
 
-**E1 · A canonical gadget set on which exact DP beats greedy.**
-On the canonical 7-gadget / 25 kg instance the exact 0/1-knapsack DP and a
-greedy value-density pass select the *same* five items at the same value
-(32) and the same weight (17.7 kg), so the film's own data cannot
-demonstrate the DP's advantage. Both facts are already pinned so the prose
-cannot re-inflate the claim
-(`tests/test_operations_logistics.py::test_greedy_matches_exact_on_the_canonical_instance`
-and `::test_greedy_value_density_is_suboptimal_on_a_counterexample`), and
-`docs/manuscript/03_results.md:129-137` states it plainly. Fixing this means
-choosing a canonical gadget set on which the two genuinely diverge — which
-moves `LOG_KNAPSACK_*` and every pinned number downstream of it, so it is a
-deliberate decision, not a drive-by edit.
-*Carried from* `output/verify/licence_to_kill.unresolved.json` *entry 2.*
-**Done looks like:** a `canonical_logistics_params()` gadget set on which
-greedy is strictly suboptimal;
-`test_greedy_matches_exact_on_the_canonical_instance` inverts to assert
-divergence; `docs/manuscript/03_results.md` makes the DP's point from the film's
-data instead of from a constructed counterexample.
-**Command:** `uv run pytest tests/test_operations_logistics.py tests/test_canonical_params.py -v`
+E1 is closed (2026-12-26): the canonical gadget set is now a greedy trap (exact 46 points / 24.7 kg vs greedy 36 points / 17.7 kg), see "E1 closure" below. E2–E5 remain.
 
 **E2 · Correlated per-leg interdiction risk.**
 `shortest_path` builds route survival as `math.prod(1.0 - leg.risk ...)`
@@ -163,12 +145,11 @@ re-litigated as findings.
   `GADGET_REGISTRY`, and `run_rogue_mission` are consumed across package
   boundaries by `bond-cli`, the coordinator, and the orchestrator. Additive
   changes only. See V3 for the one place the test does not yet express this.
-- **The DP's optimality is demonstrated on a constructed counterexample, not
-  on the film's data.** This is the honest scope the audit forced: the
-  canonical instance cannot discriminate exact from greedy (see E1), so the
-  manuscript claims only that the DP is optimal on *every* instance, and
-  proves it on an instance where greedy is not. That is a real claim, just a
-  narrower one than "it beat greedy here".
+- **The DP's optimality is demonstrated on the film's own canonical data and
+  on a constructed counterexample.** The canonical gadget set is a greedy trap
+  (exact 46 points / 24.7 kg vs greedy 36 points / 17.7 kg; E1 closed
+  2026-12-26), and `test_greedy_value_density_is_suboptimal_on_a_counterexample`
+  keeps the instance-independent claim checked separately.
 - **`ROGUE_PEAK_ALERT` (7.5) is the alert the closing overt action *leaves
   behind*.** Under the half-unit alert lattice the optimal policy's entering
   alert climbs from 0.0 to 4.5 over nine stealth steps, and the closing overt
@@ -380,6 +361,29 @@ states spanning 0..10) instead of truncating visibility with `int(...)`:
 - Docs: `docs/manuscript/02_methodology.md`, `03_results.md`,
   `05_experimental_setup.md`, `07_scope_and_related_work.md`,
   `docs/architecture.md`, `docs/testing_philosophy.md`.
+
+Gate results are recorded in the PR that closed this item (see git history).
+
+## E1 closure (2026-12-26)
+
+**E1 closed.** `canonical_logistics_params()` now carries a 7-gadget / 25 kg set
+on which the exact 0/1-knapsack DP strictly beats greedy value-density:
+
+- canonical exact optimum: **46 points, 24.7 kg** — Walther PPK (0.7 kg, 6),
+  explosive charges (12 kg, 20), stinger missile (12 kg, 20).
+- canonical greedy pass (`greedy_value_density`, now a shipped reference
+  function in `operations_logistics.py`): **36 points, 17.7 kg** — Walther PPK,
+  surveillance kit (4 kg, 8), diving gear (11 kg, 19), first aid (2 kg, 3).
+  The dense diving gear blocks both 12 kg / 20-point items, leaving a 10-point
+  gap.
+- `tests/test_operations_logistics.py::test_greedy_is_strictly_suboptimal_on_the_canonical_instance`
+  replaces the old equality test; `test_knapsack_canonical`,
+  `test_analyze_operations_logistics_canonical`, and `tests/test_mission.py`
+  carry the re-derived 46 / 24.7 values.
+- New tokens `LOG_GREEDY_ITEMS`, `LOG_GREEDY_VALUE`, `LOG_GREEDY_WEIGHT`, and
+  `LOG_GREEDY_GAP` are computed from the shipped greedy function and cited in
+  `docs/manuscript/03_results.md` §3.5; `LOG_KNAPSACK_ITEMS`,
+  `LOG_KNAPSACK_VALUE`, and `LOG_KNAPSACK_WEIGHT` are re-derived (3, 46, 24.7).
 
 Gate results are recorded in the PR that closed this item (see git history).
 

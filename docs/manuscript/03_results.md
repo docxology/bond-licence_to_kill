@@ -138,20 +138,23 @@ requires **{{LOG_REFUELS}}** refuelling stops (against the Wavekrest's
 **{{LOG_TRIP_DAYS}}** days at sea (**{{LOG_TRIP_HOURS}}** hours). The gadget
 loadout under a {{LOG_CAPACITY_KG}} kg budget selects
 **{{LOG_KNAPSACK_ITEMS}}** of {{LOG_GADGET_CANDIDATES}} candidates
-(including the Walther PPK, explosive charges, and the surveillance kit)
+(including the Walther PPK, explosive charges, and the stinger missile)
 worth **{{LOG_KNAPSACK_VALUE}}** mission points at
 **{{LOG_KNAPSACK_WEIGHT}} kg**, computed by exact 0/1-knapsack dynamic
 programming over the full capacity lattice.
 
-On *this* instance that exactness buys nothing observable: a greedy
-value-density pass returns the same {{LOG_KNAPSACK_ITEMS}} items at the
-same value and the same weight, which
-`tests/test_operations_logistics.py::test_greedy_matches_exact_on_the_canonical_instance`
-records rather than hides. The claim being made for the DP is therefore not
-"it beat greedy here" — it did not — but that it is optimal on *every*
-instance, where greedy is not;
-`test_greedy_value_density_is_suboptimal_on_a_counterexample` exhibits an
-instance on which the greedy pass leaves value on the table.
+The canonical gadget set is chosen so the exactness is observable on the
+film's own data. A greedy value-density pass instead packs
+**{{LOG_GREEDY_ITEMS}}** items (the Walther PPK, surveillance kit, diving
+gear, and first aid) worth **{{LOG_GREEDY_VALUE}}** mission points at
+**{{LOG_GREEDY_WEIGHT}} kg**: its third pick, the dense diving gear
+(11 kg, 19 points), blocks both 12 kg, 20-point items, so greedy leaves
+**{{LOG_GREEDY_GAP}}** points on the table. The divergence and the exact
+DP's strict advantage are pinned by
+`tests/test_operations_logistics.py::test_greedy_is_strictly_suboptimal_on_the_canonical_instance`;
+`test_greedy_value_density_is_suboptimal_on_a_counterexample` additionally
+keeps the instance-independent guarantee checked on a separate constructed
+case.
 
 ![ROGUE operations network with the risk-optimal route highlighted against
 the direct single leg.](figures/operations_logistics.png){#fig:operations}
