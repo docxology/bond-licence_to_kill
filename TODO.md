@@ -386,3 +386,10 @@ on which the exact 0/1-knapsack DP strictly beats greedy value-density:
   `LOG_KNAPSACK_VALUE`, and `LOG_KNAPSACK_WEIGHT` are re-derived (3, 46, 24.7).
 
 Gate results are recorded in the PR that closed this item (see git history).
+
+## docs/api and CHANGELOG conformance (2026-12-26)
+
+`docs/api/README.md`, `docs/api/index.md`, and the new `docs/api/AGENTS.md`
+document the frozen `MissionProvider` contract, the six domain module entry
+points, and the manuscript token interface; `README.md` links
+`CHANGELOG.md`. `docs/documentation-index.md` lists the new file.

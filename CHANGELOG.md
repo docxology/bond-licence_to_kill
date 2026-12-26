@@ -6,6 +6,10 @@ All notable changes to `bond-licence_to_kill` are documented here. The format fo
 
 ## [Unreleased]
 
+### Added
+
+- `docs/api/AGENTS.md` documents the frozen `MissionProvider` contract, domain module entry points, and manuscript token interface; `docs/api/README.md` and `docs/api/index.md` now link it and enumerate the API surfaces. `README.md` links `CHANGELOG.md`.
+
 ### Changed
 
 - Rogue-00 policy DP now uses a half-interval alert lattice (`ALERT_STEP = 0.5`, 21 states) so a sub-unit visibility such as stealth (0.5) raises alert instead of truncating to zero. Re-derived canonical `ROGUE_*` tokens and updated the manuscript methodology, results, setup, scope, and architecture docs (TODO C1).
