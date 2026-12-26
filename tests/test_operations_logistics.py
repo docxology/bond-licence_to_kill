@@ -20,6 +20,7 @@ from licence_to_kill.operations_logistics import (
     canonical_logistics_params,
     direct_leg,
     gadget_knapsack,
+    greedy_value_density,
     shortest_path,
     trip_plan,
 )
@@ -164,9 +165,11 @@ def test_knapsack_canonical():
     params = _params()
     result = gadget_knapsack(params["gadgets"], params["capacity_kg"])
     assert isinstance(result, KnapsackResult)
-    assert result.value == pytest.approx(32.0)
-    assert result.weight_kg == pytest.approx(17.7)
-    assert set(result.names) == {"Walther PPK", "explosive charges", "surveillance kit", "first aid", "stinger missile"}
+    # Re-derived on the greedy-trap canonical gadget set (TODO E1): the exact
+    # optimum takes both 12 kg / 20-point items plus the 0.7 kg Walther PPK.
+    assert result.value == pytest.approx(46.0)
+    assert result.weight_kg == pytest.approx(24.7)
+    assert set(result.names) == {"Walther PPK", "explosive charges", "stinger missile"}
 
 
 def test_knapsack_simple_known_optimum():
@@ -186,41 +189,25 @@ def test_knapsack_empty_and_errors():
     assert result.names == ("light",)
 
 
-def _greedy_value_density(items: tuple[GadgetItem, ...], capacity_kg: float) -> KnapsackResult:
-    """The heuristic the exact DP is contrasted against, implemented for real.
+def test_greedy_is_strictly_suboptimal_on_the_canonical_instance():
+    """On the canonical gadget set, exact DP strictly beats greedy.
 
-    Sort by value per kilogram (name as the deterministic tie-break), take
-    greedily while the item fits. This is not a helper the package ships — it
-    exists so the manuscript's comparison against greedy is *measured* rather
-    than asserted.
-    """
-    order = sorted(items, key=lambda item: (-(item.value / item.weight_kg), item.name))
-    names: list[str] = []
-    weight = 0.0
-    value = 0.0
-    for item in order:
-        if weight + item.weight_kg <= capacity_kg:
-            names.append(item.name)
-            weight += item.weight_kg
-            value += item.value
-    return KnapsackResult(tuple(names), value, weight)
-
-
-def test_greedy_matches_exact_on_the_canonical_instance():
-    """On the canonical gadget set, greedy and the exact DP agree exactly.
-
-    The manuscript used to present the loadout as "the exact optimum, not a
-    greedy value-density pick", implying the two differ here. They do not:
-    same five items, same value, same weight. This test pins that fact so the
-    prose cannot quietly drift back to claiming a contrast that the numbers
-    do not support.
+    The canonical set is a deliberate greedy trap (TODO E1): greedy's first
+    high-density pick is the 11 kg diving gear (19 points, density 1.727),
+    which blocks both 12 kg / 20-point items (density 1.667). Greedy ends at
+    17.7 kg / 36 points with four items; the exact DP takes explosive charges,
+    the stinger missile, and the Walther PPK for 24.7 kg / 46 points.
     """
     params = _params()
     exact = gadget_knapsack(params["gadgets"], params["capacity_kg"])
-    greedy = _greedy_value_density(params["gadgets"], params["capacity_kg"])
-    assert set(greedy.names) == set(exact.names)
-    assert greedy.value == pytest.approx(exact.value)
-    assert greedy.weight_kg == pytest.approx(exact.weight_kg)
+    greedy = greedy_value_density(params["gadgets"], params["capacity_kg"])
+    assert exact.value == pytest.approx(46.0)
+    assert set(exact.names) == {"Walther PPK", "explosive charges", "stinger missile"}
+    assert greedy.value == pytest.approx(36.0)
+    assert set(greedy.names) == {"Walther PPK", "surveillance kit", "diving gear", "first aid"}
+    assert greedy.weight_kg == pytest.approx(17.7)
+    assert greedy.value < exact.value
+    assert greedy.value < exact.value - 1e-9
 
 
 def test_greedy_value_density_is_suboptimal_on_a_counterexample():
@@ -239,12 +226,29 @@ def test_greedy_value_density_is_suboptimal_on_a_counterexample():
         GadgetItem("filler", 9.0, 9.0),
     )
     exact = gadget_knapsack(items, 10.0)
-    greedy = _greedy_value_density(items, 10.0)
+    greedy = greedy_value_density(items, 10.0)
     assert exact.value == pytest.approx(20.0)
     assert set(exact.names) == {"pair_a", "pair_b"}
     assert greedy.value == pytest.approx(16.0)
     assert set(greedy.names) == {"dense_decoy", "pair_a"}
     assert greedy.value < exact.value
+
+
+def test_greedy_value_density_empty_zero_weight_and_validation():
+    assert greedy_value_density((), 10.0) == KnapsackResult((), 0.0, 0.0)
+    with pytest.raises(ValueError):
+        greedy_value_density((GadgetItem("a", 1.0, 1.0),), 0.0)
+    # a zero-weight item has infinite density and is always taken first;
+    # name breaks density ties deterministically.
+    items = (
+        GadgetItem("zero", 0.0, 5.0),
+        GadgetItem("b_tie", 2.0, 4.0),
+        GadgetItem("a_tie", 2.0, 4.0),
+    )
+    greedy = greedy_value_density(items, 2.0)
+    assert greedy.names == ("zero", "a_tie")
+    assert greedy.value == pytest.approx(9.0)
+    assert greedy.weight_kg == pytest.approx(2.0)
 
 
 def test_knapsack_deterministic():
@@ -311,7 +315,7 @@ def test_analyze_operations_logistics_canonical():
     )
     assert isinstance(report, OperationsLogisticsReport)
     assert report.route.path == ("IC", "HK", "FL")
-    assert report.loadout.value == pytest.approx(32.0)
+    assert report.loadout.value == pytest.approx(46.0)
     assert report.trip.refuels == 3
     assert report.as_dict()["origin"] == "IC"
 

@@ -112,7 +112,7 @@ def test_execute_results_match_domain():
     assert finance["manifest"]["feasible"] is True
     logistics = outcome.results["operations_logistics"]
     assert logistics["route"]["path"] == ["IC", "HK", "FL"]
-    assert logistics["loadout"]["value"] == pytest.approx(32.0)
+    assert logistics["loadout"]["value"] == pytest.approx(46.0)
     surveillance = outcome.results["surveillance"]
     assert surveillance["compromise_step"] == 4
 

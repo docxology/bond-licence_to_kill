@@ -37,6 +37,7 @@ __all__ = [
     "canonical_logistics_params",
     "direct_leg",
     "gadget_knapsack",
+    "greedy_value_density",
     "shortest_path",
     "trip_plan",
 ]
@@ -292,6 +293,35 @@ def gadget_knapsack(items: tuple[GadgetItem, ...], capacity_kg: float) -> Knapsa
     return KnapsackResult(names=names, value=float(dp[capacity]), weight_kg=float(total_weight))
 
 
+def greedy_value_density(items: tuple[GadgetItem, ...], capacity_kg: float) -> KnapsackResult:
+    """Greedy value-density heuristic, the measured contrast to the exact DP.
+
+    Sorts items by value per kilogram (name as the deterministic tie-break)
+    and takes each one that still fits. Returns the same ``KnapsackResult``
+    shape as :func:`gadget_knapsack` so the two selections compare directly.
+    This is a heuristic, not an optimiser: on the canonical gadget set it
+    leaves mission value on the table (see ``canonical_logistics_params``).
+    """
+    if capacity_kg <= 0.0:
+        raise ValueError("capacity_kg must be positive")
+    order = sorted(
+        items,
+        key=lambda item: (
+            -(item.value / item.weight_kg if item.weight_kg > 0 else math.inf),
+            item.name,
+        ),
+    )
+    names: list[str] = []
+    weight = 0.0
+    value = 0.0
+    for item in order:
+        if weight + item.weight_kg <= capacity_kg:
+            names.append(item.name)
+            weight += item.weight_kg
+            value += item.value
+    return KnapsackResult(tuple(names), value, weight)
+
+
 @dataclass(frozen=True)
 class TripPlan:
     """Leg-by-leg endurance feasibility, refuelling load, and elapsed time."""
@@ -408,6 +438,13 @@ def canonical_logistics_params() -> dict[str, Any]:
     endurance (~4,257 nm at cruise) and a 25 kg gadget budget drive the
     knapsack and voyage projection. Used by both ``mission.py`` and
     ``manuscript_variables.py``.
+
+    The gadget set is chosen so the exact 0/1-knapsack DP strictly beats the
+    greedy value-density heuristic on this canonical instance: greedy takes
+    the dense ``diving gear`` (11 kg, 19 points) and leaves ``explosive
+    charges`` and ``stinger missile`` (12 kg, 20 points each) out, while the
+    exact optimum takes both heavy items plus the 0.7 kg Walther PPK
+    (24.7 kg, 46 points vs greedy 17.7 kg, 36 points).
     """
     return {
         "origin": "IC",
@@ -421,12 +458,12 @@ def canonical_logistics_params() -> dict[str, Any]:
         ),
         "gadgets": (
             GadgetItem("Walther PPK", 0.7, 6.0),
-            GadgetItem("explosive charges", 8.0, 10.0),
-            GadgetItem("diving gear", 15.0, 7.0),
+            GadgetItem("explosive charges", 12.0, 20.0),
+            GadgetItem("diving gear", 11.0, 19.0),
             GadgetItem("fishing cover stores", 40.0, 9.0),
             GadgetItem("surveillance kit", 4.0, 8.0),
             GadgetItem("first aid", 2.0, 3.0),
-            GadgetItem("stinger missile", 3.0, 5.0),
+            GadgetItem("stinger missile", 12.0, 20.0),
         ),
         "capacity_kg": 25.0,
         "speed_knots": 10.0,

@@ -9,6 +9,7 @@ All notable changes to `bond-licence_to_kill` are documented here. The format fo
 ### Changed
 
 - Rogue-00 policy DP now uses a half-interval alert lattice (`ALERT_STEP = 0.5`, 21 states) so a sub-unit visibility such as stealth (0.5) raises alert instead of truncating to zero. Re-derived canonical `ROGUE_*` tokens and updated the manuscript methodology, results, setup, scope, and architecture docs (TODO C1).
+- Canonical logistics gadget set is now a greedy trap: exact DP 46 points / 24.7 kg vs greedy 36 points / 17.7 kg. Added `greedy_value_density` reference heuristic and `LOG_GREEDY_*` tokens, re-derived `LOG_KNAPSACK_*`, and updated the results prose (TODO E1).
 
 ## [0.1.0] - 2026-12-26
 
