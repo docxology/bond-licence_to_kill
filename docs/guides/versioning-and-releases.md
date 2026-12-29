@@ -1,11 +1,16 @@
 # Versioning and releases
 
-`bond-licence_to_kill` uses Semantic Versioning (or CalVer `YYYY.MM.DD[.N]`). The version
-must agree in `pyproject.toml`, the package `__version__` when present,
-`CITATION.cff`, and the newest released `CHANGELOG.md` heading.
+Use calendar versions for development. Start with `YYYY.MM.DD` and append
+a numeric revision for additional builds on the same day. The development
+version is `2026.12.29`. Keep the package manifest, `__version__`,
+`CITATION.cff`, CodeMeta, manuscript and first numbered changelog heading
+in sync. A planned entry identifies work in progress. Add a release date
+to the citation only when the software is released.
 
-Current version: `0.1.0`.
+The previous citation for `0.1.0` recorded `2026-08-04`. Its
+[repository-standard release notes](../releases/v0.1.0.md) are dated
+`2026-12-26`. Keep both dates with that version.
 
-Before release: regenerate derived docs, run tests, add release notes under
+Before release, regenerate derived docs, run tests, add release notes under
 `docs/releases/`, and tag only with maintainer authorization. Never move or
 delete tags or minted DOIs.

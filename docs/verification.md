@@ -11,7 +11,7 @@ uv run pytest tests/ --cov=src --cov-fail-under=90
 | Tests | CI runs `uv run ruff check`, `uv run ruff format --check`, `uv run mypy`, `uv run pytest tests/ --cov=src --cov-fail-under=90`, and the vendor provenance check. |
 | Repository standard | `scripts/check_compliance.py --root .` from the docxology public repository standard tooling |
 | Manuscript sources | every section listed in `docs/manuscript/config.yaml` exists, is non-empty, and contains no unresolved placeholders |
-| Versioning | version `0.1.0` is aligned across `pyproject.toml`, `CITATION.cff`, `CHANGELOG.md`, and package metadata where present |
+| Versioning | version `2026.12.29` is aligned across `pyproject.toml`, `CITATION.cff`, `CHANGELOG.md`, and package metadata where present |
 
 ## Expected results
 

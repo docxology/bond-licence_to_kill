@@ -84,7 +84,7 @@ def test_execute_deterministic_and_provenance():
     assert first.provenance.input_hash == second.provenance.input_hash
     assert first.provenance.seed == 0
     assert first.provenance.wall_time_s == 0.0
-    assert first.provenance.package_version == "0.1.0"
+    assert first.provenance.package_version == "2026.12.29"
     assert set(first.results) >= {
         "laundering",
         "vessel",

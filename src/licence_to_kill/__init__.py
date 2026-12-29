@@ -20,7 +20,7 @@ imports ``bond_api``.
 
 from __future__ import annotations
 
-__version__ = "0.1.0"
+__version__ = "2026.12.29"
 
 #: Film identity (matches the BOND roster slug).
 FILM = "licence_to_kill"

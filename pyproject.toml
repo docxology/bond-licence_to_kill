@@ -11,7 +11,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "licence_to_kill"
-version = "0.1.0"
+version = "2026.12.29"
 license = {text = "MIT"}
 description = "Licence to Kill: ROGUE — special-agent mission software (money-laundering graph, vessel forensics, rogue-00 risk model, narcotics-finance economics, operations logistics, surveillance)"
 authors = [
