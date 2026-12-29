@@ -1,6 +1,6 @@
 # Maintain the licence_to_kill package
 
-The distribution at this revision is `licence_to_kill` 0.1.0, with
+The distribution at this revision is `licence_to_kill` 2026.12.29, with
 Python compatibility `>=3.11`. This checkout selects Python 3.15 in [`.python-version`](../.python-version).
 [Project metadata](../pyproject.toml) declares the package and compatibility.
 [The lockfile](../uv.lock) records resolved dependency versions and sources.
