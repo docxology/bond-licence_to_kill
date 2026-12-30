@@ -1,22 +1,20 @@
-# Advisory agent controls for licence_to_kill (ROGUE) — validation inputs only.
-# Declared here; does not execute any autonomous agent.
-project: licence_to_kill
-codename: ROGUE
-film: Licence to Kill (1989)
+# Advisory validation inputs. This file never starts an agent.
+domain: licence_to_kill
+display_name: "ROGUE — Licence to Kill (1989)"
 
 review_gates:
-  determinism: required
-  zero_mock: required
-  coverage_90: required
-  protocol_frozen: required
+  - "determinism: required"
+  - "zero_mock: required"
+  - "coverage_90: required"
+  - "protocol_frozen: required"
 
 source_policy: pure domain core (stdlib + numpy only); no infrastructure imports
 
 artifact_expectations:
-  figures: 4
-  manuscript: token-driven
-  outcomes: provenance-carrying (input_hash, seed, wall_time_s)
-  gadgets: registered with bond_api GadgetRegistry
+  - "figures: 4"
+  - "manuscript: token-driven"
+  - "outcomes: provenance-carrying (input_hash, seed, wall_time_s)"
+  - "gadgets: registered with bond_api GadgetRegistry"
 
 benchmark_rubric:
   style: deterministic real-data tests

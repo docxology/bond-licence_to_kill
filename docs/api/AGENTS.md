@@ -46,9 +46,11 @@ packages. `mission.py` is the only module importing `bond_api`.
 
 ## Manuscript token interface
 
-- `manuscript_variables.py`: `generate_variables()` returns the mapping of
-  every `{{TOKEN}}` value; `substitute(text, tokens)` resolves a section;
-  `load_mission_config()` reads `docs/manuscript/config.yaml`.
+- In [`manuscript_variables.py`](../../src/licence_to_kill/manuscript_variables.py),
+  `generate_variables()` maps bare token names to strings.
+  `substitute(text, tokens)` replaces names enclosed in double braces and
+  leaves unknown names intact so the caller can detect unresolved values.
+  `load_mission_config()` reads [config.yaml](../manuscript/config.yaml).
 - Every result and parameter shown in the manuscript is a token — no
   hand-authored numbers. Tokens are generated from the same
   `canonical_*_params()` functions the mission uses.

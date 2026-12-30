@@ -44,7 +44,7 @@ same banks, with a **mixing entropy** of **{{MIXING_ENTROPY}}** nats across
 the {{LAUNDERING_SINK_COUNT}} integration sinks.
 
 ![Sanchez money-laundering graph; node colour is the dirty-flow share, laid
-out left-to-right by laundering stage.](figures/laundering_network.png){#fig:laundering}
+out left-to-right by laundering stage.](../../output/figures/laundering_network.png){#fig:laundering}
 
 ## 3.2 Wavekrest-class vessel forensics
 
@@ -65,7 +65,7 @@ consistent with concealed contraband load. The Wavekrest's own physics betray
 its cargo before its crew does (@fig:vessel).
 
 ![Wavekrest-class forensic profile: hull volume, gross tonnage, fuel, and
-draft-predicted displacement.](figures/vessel_forensics.png){#fig:vessel}
+draft-predicted displacement.](../../output/figures/vessel_forensics.png){#fig:vessel}
 
 ## 3.3 Rogue-00 optimal policy
 
@@ -104,7 +104,7 @@ action leaves behind.
 the level each step is *entered* with (climbing by {{ROGUE_ALERT_STEP}} per
 stealth step) and the level each step's own action *leaves behind* — the
 second shows the closing overt escalation. Exposure, alert, and the blowback
-hazard climb throughout.](figures/rogue_escalation.png){#fig:rogue}
+hazard climb throughout.](../../output/figures/rogue_escalation.png){#fig:rogue}
 
 ## 3.4 Narcotics-finance economics
 
@@ -157,7 +157,7 @@ keeps the instance-independent guarantee checked on a separate constructed
 case.
 
 ![ROGUE operations network with the risk-optimal route highlighted against
-the direct single leg.](figures/operations_logistics.png){#fig:operations}
+the direct single leg.](../../output/figures/operations_logistics.png){#fig:operations}
 
 ## 3.6 Surveillance and watchlist
 
